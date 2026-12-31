@@ -47,7 +47,7 @@ Astuce : avec Zigbee2MQTT, activez la **disponibilité** (Paramètres > Disponib
 
 ## 2. Alarmo
 
-1. Installez Alarmo depuis HACS, puis ajoutez l'intégration.
+1. Installez Alarmo depuis le Marketplace (ex-HACS), puis ajoutez l'intégration.
 2. **Zone** : une seule zone « Maison » suffit. L'entité s'appelle `alarm_control_panel.<nom>` ; les exemples utilisent `alarm_control_panel.alarmo`.
 3. **Modes** activés : Absent, Partiel (« à la maison »), Nuit.
    - Délai de sortie : 60 s dans les 3 modes.
@@ -68,14 +68,18 @@ Astuce : avec Zigbee2MQTT, activez la **disponibilité** (Paramètres > Disponib
 
 ## 3. Les cartes personnalisées
 
-1. Copiez `www/alarme-moderne.js`, `www/alertes-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` et `www/journal-fiable.js` dans `/config/www/` (avec l'add-on File editor ou Samba).
-2. Paramètres > Tableaux de bord > ⋮ > Ressources > Ajouter :
-   - `/local/alarme-moderne.js` (module JavaScript)
-   - `/local/alertes-moderne.js` (module JavaScript)
-   - `/local/gros-bouton.js` (module JavaScript)
-   - `/local/carte-si-url.js` (module JavaScript)
-   - `/local/journal-fiable.js` (module JavaScript)
-3. Rechargez la page (vider le cache du navigateur si besoin).
+Depuis Home Assistant 2026.11, l'ancien HACS est intégré à Home Assistant sous le nom de **Marketplace**. Le dépôt est prêt pour lui : toutes les cartes sont réunies dans un seul fichier, `dist/alarm-home-assistant.js`, décrit par `hacs.json`.
+
+**Avec le Marketplace (conseillé)**
+1. Marketplace > ⋮ > Dépôts personnalisés : ajoutez l'adresse de ce dépôt, type **Tableau de bord** (Dashboard).
+2. Cherchez « Alarm Home Assistant cards », installez, puis rechargez la page. La ressource est ajoutée toute seule, et les mises à jour du dépôt arrivent par le Marketplace.
+
+**À la main**
+1. Copiez `dist/alarm-home-assistant.js` dans `/config/www/`.
+2. Paramètres > Tableaux de bord > ⋮ > Ressources > Ajouter : `/local/alarm-home-assistant.js` (module JavaScript).
+3. Rechargez la page (videz le cache du navigateur si besoin).
+
+Les sources lisibles de chaque carte sont dans `www/`. Après une modification, `python3 tools/build.py` refait `dist/alarm-home-assistant.js`.
 
 ### Référence des cartes
 
@@ -100,7 +104,6 @@ La carte liste tous les `binary_sensor.*_contact` ouverts. Si vos capteurs ont u
 
 **`custom:alarme-rappel`** : `entite`, `titre`, `modes` (liste). Chaque mode : `etat` (`armed_away`, `armed_home`, `armed_night`, `disarmed`), `nom`, `icone`, `couleur`, `puces` (petites étiquettes à droite), `lignes` (`icone` + `texte`, HTML simple autorisé : `<b>`, `<u>` qui s'affiche en couleur).
 
-**`custom:gros-bouton`** : `nom`, `sous_titre`, `icone`, `couleur`, `action` (ex. `cover.close_cover`), `cible`, `donnees`, `confirmation`, `message_ok`.
 
 **`custom:carte-si-url`** : `parametre`, `valeur`, `card`. N'affiche la carte que si l'adresse contient `?parametre=valeur`. Exemple : un bouton « Retour au Centre de contrôle » visible seulement quand on vient de là.
 
@@ -122,7 +125,16 @@ La carte liste tous les `binary_sensor.*_contact` ouverts. Si vos capteurs ont u
 
 ## 4. Les entrées (helpers)
 
-Créez dans Paramètres > Appareils et services > Entrées, avec les mêmes noms que `config/helpers.yaml` :
+**Le plus rapide : le package.** `config/packages/alarme.yaml` réunit en un seul fichier toutes les entrées et les automatisations. Copiez-le dans `/config/packages/`, ajoutez dans `configuration.yaml` :
+
+```yaml
+homeassistant:
+  packages: !include_dir_named packages
+```
+
+remplacez les entités de la maison fictive par les vôtres, puis redémarrez. Vous pouvez alors sauter le reste des sections 4 et 5.
+
+**Sinon, une par une** : créez-les dans Paramètres > Appareils et services > Entrées, avec les mêmes noms que `config/helpers.yaml` :
 
 - `input_select.homebase_mode_affiche` : options `away`, `schedule`, `custom1`, `custom2`, `disarmed`
 - `input_text.alarme_mode_refuse`
@@ -153,7 +165,7 @@ Le code de désarmement (n° 6) vient de `secrets.yaml` : copiez `config/secrets
 
 ## 6. Les caméras
 
-1. Installez un **pont Eufy** : ici l'add-on [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) (dépôt d'add-ons à ajouter) et l'intégration HACS [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk), découverte automatiquement ; ou bien [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Les noms d'entités peuvent différer selon le pont. Utilisez un **compte Eufy secondaire** invité par le compte principal (avec les droits admin), réservé au pont.
+1. Installez un **pont Eufy** : ici l'add-on [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) (dépôt d'add-ons à ajouter) et l'intégration [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk) (dépôt personnalisé du Marketplace), découverte automatiquement ; ou bien [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Les noms d'entités peuvent différer selon le pont. Utilisez un **compte Eufy secondaire** invité par le compte principal (avec les droits admin), réservé au pont.
 2. Caméras en H.265 (SoloCam S340 par exemple) : si le direct reste noir dans le navigateur, activez le transcodage H.264 dans les options du pont (coûte du processeur pendant le visionnage).
 3. Dans l'appli Eufy :
    - créez un mode personnalisé **Facteur** (seulement garage + porte d'entrée), il devient `custom1` ;
@@ -168,7 +180,7 @@ Pas de caméras Eufy ? Toute caméra reconnue par Home Assistant convient (Reoli
 
 1. Paramètres > Tableaux de bord > Ajouter un tableau de bord > « Nouveau tableau de bord à partir de zéro ». Nommez-le par exemple « Alarme », adresse `alarme-maison`.
 2. Ouvrez-le, ⋮ > Modifier, puis ⋮ > Éditeur de configuration brute, collez `dashboards/alarme.yaml`, enregistrez.
-3. Faites de même pour `volets.yaml`, `alertes.yaml` (adresse `alertes-maison`) et `centre-de-controle.yaml` (adresse `centre-de-controle`).
+3. Faites de même pour `alertes.yaml` (adresse `alertes-maison`) et `centre-de-controle.yaml` (adresse `centre-de-controle`).
 4. Facultatif : thème `themes/alarme.yaml` pour que les boutons natifs d'alarme aient les mêmes couleurs.
 5. Pour en faire le tableau d'accueil : dans Paramètres > Tableaux de bord, ouvrez les réglages du tableau et choisissez l'option qui en fait le tableau par défaut (selon la version de HA, ce réglage vaut pour l'appareil, le compte, ou tout le monde). Le profil de chaque utilisateur peut aussi choisir son tableau d'accueil.
 
@@ -199,11 +211,32 @@ Fumée / fuite     ──► automatisation 10 ─► notification + input_text.
 - **Effacer une alerte** (un essai par exemple) : Paramètres > Entrées > l'entrée > valeur vide. Elle disparaît du bandeau ; dans l'historique elle reste jusqu'à la purge, sauf si son texte commence par « TEST » (option `ignorer`).
 - **Ajouter un type d'alerte** (gaz, congélateur…) : une entrée `input_text` de plus, une ligne `input_text.set_value` dans l'automatisation qui alerte, et une ligne dans `types` des deux cartes.
 
-### Le Centre de contrôle
+### Le Centre de contrôle : votre plan avec les pastilles
 
-C'est une carte `picture-elements` : une image du plan et des pastilles posées en pourcentages. Pour chaque capteur, 3 éléments `conditional` (fermé vert, ouvert rouge, « ? » gris si hors ligne). Le plan peut être un SVG dessiné à la main (Inkscape) ou généré par un script, dans `/config/www/` ou en data URI. Un exemple fictif est dans `plans/plan-exemple.svg`.
+C'est une carte `picture-elements` : une image du plan, et une pastille par appareil posée en pourcentages (porte ou fenêtre, volet, mouvement, fumée, fuite, sirène, caméra, enceinte). Chaque pastille change de couleur selon l'état : verte au repos, rouge ou orange quand c'est ouvert, pleine quand il y a une alerte.
 
-Ne publiez pas le plan réel de votre maison avec l'emplacement des caméras.
+Tout se fait en 3 étapes, à partir du plan de **votre** maison.
+
+**1. Fournir le plan.** Une photo ou un scan du plan papier, un plan d'architecte, une capture d'une appli de plan : n'importe quelle image 2D lisible.
+
+**2. En faire un plan vectoriel propre.** Deux possibilités :
+- **Avec Claude** (le plus simple) : donnez-lui l'image avec la demande ci-dessous. Il redessine le plan en SVG, dans le style de `tools/plan/dessiner-plan.py` (murs, cloisons, portes avec leur battant, fenêtres, nom et icône de chaque pièce).
+- **À la main** : copiez `tools/plan/dessiner-plan.py` et changez les listes de pièces, murs, portes et fenêtres, ou dessinez le plan dans Inkscape. Une simple image PNG ou JPG fonctionne aussi, elle sera seulement moins nette.
+
+> Voici le plan 2D de ma maison (photo jointe). Redessine-le en SVG vectoriel propre, au format 1400 × 760, dans le style du script `tools/plan/dessiner-plan.py` du dépôt alarm-home-assistant : murs extérieurs épais, cloisons fines continues, chaque porte avec son ouverture et son arc, fenêtres dans les murs, nom et icône MDI de chaque pièce, terrasse et extérieur en pointillés. Garde les pièces à la bonne place et aux bonnes proportions. Ne mets pas de pastilles. Donne-moi le fichier SVG.
+
+**3. Placer les pastilles.** Ouvrez `tools/plan/placer-pastilles.html` dans un navigateur (double-clic, rien à installer, rien n'est envoyé sur Internet) :
+1. « Charger mon plan » : choisissez votre SVG (ou « Plan d'exemple » pour essayer).
+2. Choisissez un type de pastille, cliquez sur le plan pour la poser, glissez-la pour l'ajuster.
+3. Pour chaque pastille, saisissez son entité (`binary_sensor.fenetre_salon_contact`, `camera.jardin`…).
+4. « Générer le YAML », puis « Copier ».
+5. Copiez le plan dans `/config/www/` (par exemple `/config/www/plan.svg`, adresse `/local/plan.svg`), créez une carte `picture-elements` dans le tableau Centre de contrôle et collez le code dans son éditeur YAML.
+
+« Enregistrer le projet » garde le plan et les pastilles dans un fichier `pastilles.json` pour y revenir plus tard.
+
+**Adaptation à l'écran** : les positions sont en pourcentages de l'image, donc le plan et ses pastilles restent justes sur téléphone, tablette et ordinateur. Pour un écran très large, faites une 2e version du plan plus large et affichez-la avec une condition d'écran (`conditional` + `screen`).
+
+Ne publiez pas le plan réel de votre maison avec l'emplacement des caméras : les captures de ce dépôt montrent une maison fictive.
 
 ## 8. Ce que l'expérience a appris
 

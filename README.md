@@ -45,7 +45,7 @@ Le [guide](docs/guide.fr.md#1-le-matériel-à-acheter) détaille quoi choisir.
 
 | Brique | Rôle | Matériel de l'exemple |
 |---|---|---|
-| **Alarmo** | Le cerveau : modes Absent, Partiel, Nuit, délais d'entrée et de sortie, code pour désarmer | Intégration HACS |
+| **Alarmo** | Le cerveau : modes Absent, Partiel, Nuit, délais d'entrée et de sortie, code pour désarmer | Intégration du Marketplace |
 | **Capteurs d'ouverture** | Portes, fenêtres, portes-fenêtres, baies vitrées | Zigbee |
 | **Détecteurs de mouvement** | Présence dans la maison (Absent et Partiel) | Zigbee |
 | **Sirènes** | Intérieures pendant une alarme ; extérieure à radar armée seulement si une *personne* est vue | Zigbee, sirène solaire |
@@ -82,15 +82,12 @@ Le tableau de tous les jours, en 3 blocs : **Alarme**, **Caméras**, **Capteurs*
 - Les caméras **suivent l'alarme** : Absent ou Partiel → Absent, Nuit → un mode Nuit qui enregistre sans sonner, Désarmé → Programme.
 - Les réglages manuels sont repliés sous « Paramètres avancés », pour ne pas être touchés par erreur.
 
-### 3. Capteurs et volets
+### 3. Capteurs
 
-| Une section par pièce | Tableau Volets |
-|---|---|
-| ![Capteurs par pièce](captures/capteurs-telephone.jpg) | ![Volets](captures/volets-ordinateur.jpg) |
+![Capteurs par pièce](captures/capteurs-telephone.jpg)
 
 - Une section par pièce, jamais de pièces regroupées : chaque ouverture à gauche, son volet à droite. Vert fermé, orange fenêtre ouverte, rouge porte ouverte, gris hors ligne.
 - Puis mouvements, fumée et fuites, et un lien vers le tableau Maintenance pour les piles.
-- Le tableau **Volets** a deux boutons « Ouvrir tous » et « Fermer tous », puis chaque volet par pièce.
 
 ### 4. Journal des événements
 
@@ -118,12 +115,12 @@ L'ancienne version, sans carte perso (markdown + Mushroom, sans historique), est
 
 ![Centre de contrôle](captures/centre-de-controle.jpg)
 
-Le plan de la maison, avec **une pastille en direct pour chaque appareil** : portes et fenêtres, volets, mouvements, fumée, fuites, sirènes, caméras, barre de son. Un appui sur une pastille ouvre le détail. En haut : l'état de l'alarme et des caméras, la date, et un bouton vers le tableau Alarme (qui affiche alors un bouton « Retour »). Le plan est un SVG dessiné pour sa maison (la capture montre une maison fictive) ; un plan d'exemple est fourni dans `plans/`.
+Le plan de la maison, avec **une pastille en direct pour chaque appareil** : portes et fenêtres, volets, mouvements, fumée, fuites, sirènes, caméras, barre de son. Un appui sur une pastille ouvre le détail. En haut : l'état de l'alarme et des caméras, la date, et un bouton vers le tableau Alarme (qui affiche alors un bouton « Retour »). Le plan est celui de votre maison (la capture montre une maison fictive). Donnez une photo de votre plan à Claude pour qu'il le redessine en vectoriel, puis placez vos capteurs et caméras avec la page `tools/plan/placer-pastilles.html`, qui génère le code ([guide](docs/guide.fr.md#le-centre-de-contrôle--votre-plan-avec-les-pastilles)).
 
 ## Les caméras : Eufy, ou d'autres
 
 **Eufy (configuration de l'exemple)** : caméras Eufy SoloCam reliées à une HomeBase 3. Home Assistant leur parle par un **pont Eufy** :
-- l'add-on [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) et l'intégration HACS [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk), utilisés ici ;
+- l'add-on [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) et l'intégration [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk), utilisés ici ;
 - ou le couple plus répandu [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security).
 
 Le pont se connecte avec un **compte Eufy secondaire**, invité par le compte principal. Il donne les images, la détection de personne, la batterie et le mode de la HomeBase (Absent, Programme, modes personnalisés).
@@ -137,27 +134,30 @@ Le pont se connecte avec un **compte Eufy secondaire**, invité par le compte pr
 
 | Dossier | Contenu |
 |---|---|
-| `www/` | Cartes perso : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `gros-bouton.js`, `carte-si-url.js`, `journal-fiable.js` |
-| `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `volets.yaml`, `centre-de-controle.yaml` |
-| `config/` | `automations.yaml` (10 automatisations), `helpers.yaml`, `secrets.example.yaml` |
+| `dist/` | `alarm-home-assistant.js` : toutes les cartes en un seul fichier, installable par le Marketplace (`hacs.json`) |
+| `www/` | Sources des cartes : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `carte-si-url.js`, `journal-fiable.js` |
+| `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `centre-de-controle.yaml` |
+| `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `helpers.yaml`, `secrets.example.yaml` |
 | `themes/` | `alarme.yaml` : mêmes couleurs partout |
-| `plans/` | `plan-exemple.svg`, un plan fictif pour le Centre de contrôle |
+| `tools/plan/` | Outils du Centre de contrôle : `placer-pastilles.html` (placer capteurs et caméras sur votre plan, génère le YAML), `dessiner-plan.py` (plan vectoriel d'exemple) |
+| `plans/` | `plan-exemple.svg`, un plan fictif simple |
 | `docs/` | Guide pas à pas ([français](docs/guide.fr.md), [English](docs/guide.en.md)) |
 
 Toutes les entités des exemples sont celles d'une **maison fictive** (`binary_sensor.fenetre_salon_contact`, `cover.volet_chambre_1`…). Remplacez-les par les vôtres.
 
 ## Démarrage rapide
 
-1. Installez **Alarmo**, **Mushroom** et **expander-card** depuis HACS.
-2. Copiez les fichiers de `www/` dans `/config/www/` et ajoutez-les comme ressources (type module).
-3. Créez les entrées de `config/helpers.yaml`, puis les automatisations de `config/automations.yaml`.
+1. Installez **Alarmo**, **Mushroom** et **expander-card** depuis le **Marketplace** (le magasin intégré à Home Assistant depuis la version 2026.11, qui remplace HACS).
+2. Ajoutez ce dépôt comme dépôt personnalisé du Marketplace (type Tableau de bord) et installez « Alarm Home Assistant cards ». Ou copiez `dist/alarm-home-assistant.js` dans `/config/www/` et ajoutez-le comme ressource.
+3. Copiez `config/packages/alarme.yaml` dans `/config/packages/` (entrées + automatisations) et remplacez les entités par les vôtres.
 4. Créez un tableau vide et collez `dashboards/alarme.yaml` dans l'éditeur de configuration brute.
+5. Dessinez votre plan et placez vos capteurs avec `tools/plan/placer-pastilles.html`.
 
 Le détail est dans le [guide](docs/guide.fr.md).
 
 ## Prérequis
 
-- Home Assistant 2025.x ou plus récent (vues « sections »)
+- Home Assistant 2025.x ou plus récent (vues « sections ») ; 2026.11 ou plus pour l'installation par le Marketplace
 - [Alarmo](https://github.com/nielsfaber/alarmo)
 - [Mushroom](https://github.com/piitaya/lovelace-mushroom) v5
 - [expander-card](https://github.com/MelleD/lovelace-expander-card) (seulement pour la partie caméras)

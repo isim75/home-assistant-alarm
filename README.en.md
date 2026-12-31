@@ -6,7 +6,7 @@ Home Assistant is usually talked about for smart lights or heating. This reposit
 
 It is for people who want to protect their home without a monitoring subscription, and who want an alarm the whole family can use: you see at a glance whether the alarm is on and whether anything is open, you change mode with one button, and each mode says in a few words what it does.
 
-The screenshots show the French interface. The custom cards switch to English automatically when your Home Assistant user language is English.
+Most screenshots show the English interface; the large desktop screenshots and the Night-mode screenshot are from the French interface. The custom cards switch to English automatically when your Home Assistant user language is English.
 
 ![Alarm dashboard on a computer](captures/alarme-ordinateur.jpg)
 
@@ -47,7 +47,7 @@ The [guide](docs/guide.en.md#1-what-to-buy) explains what to choose.
 
 | Part | Role | Example hardware |
 |---|---|---|
-| **Alarmo** | The brain: Away, Home, Night modes, entry and exit delays, code to disarm | HACS integration |
+| **Alarmo** | The brain: Away, Home, Night modes, entry and exit delays, code to disarm | Marketplace integration |
 | **Contact sensors** | Doors, windows, French windows, sliding doors | Zigbee |
 | **Motion sensors** | Presence inside (Away and Home) | Zigbee |
 | **Sirens** | Indoor during an alarm; outdoor radar siren armed only when a *person* is seen | Zigbee, solar siren |
@@ -65,7 +65,7 @@ The everyday dashboard, in 3 blocks: **Alarm**, **Cameras**, **Sensors**. On a p
 
 | Disarmed | Night, 2 things open | What each mode does |
 |---|---|---|
-| ![Disarmed](captures/etat-desarme-telephone.jpg) | ![Night mode](captures/etat-nuit-ouvertures-telephone.jpg) | ![Mode reminder](captures/rappel-des-modes-telephone.jpg) |
+| ![Disarmed](captures/etat-desarme-telephone.en.jpg) | ![Night mode](captures/etat-nuit-ouvertures-telephone.jpg) | ![Mode reminder](captures/rappel-des-modes-telephone.en.jpg) |
 
 - **Status banner**: green when disarmed, red when armed, pulsing orange while arming. Below it, what is open and for how long.
 - **4 buttons**: Away, Home, Night, Disarmed. Arming is one tap; a keypad appears to disarm.
@@ -77,26 +77,23 @@ The everyday dashboard, in 3 blocks: **Alarm**, **Cameras**, **Sensors**. On a p
 
 | Camera block (blurred) | Advanced settings expanded |
 |---|---|
-| ![Cameras](captures/cameras-telephone.jpg) | ![HomeBase settings](captures/alarme-parametres-homebase.jpg) |
+| ![Cameras](captures/cameras-telephone.en.jpg) | ![HomeBase settings](captures/alarme-parametres-homebase.en.jpg) |
 
 - One thumbnail per camera with its battery; tap to open the live view.
 - A banner shows the **real camera mode** (Away, Night, Schedule, Delivery, Disarmed), even when the Eufy schedule changes it.
 - Cameras **follow the alarm**: Away or Home → Away, Night → a Night mode that records without sounding, Disarmed → Schedule.
 - Manual settings are folded under "Advanced settings" so they are not changed by mistake.
 
-### 3. Sensors and shutters
+### 3. Sensors
 
-| One section per room | Shutters dashboard |
-|---|---|
-| ![Sensors by room](captures/capteurs-telephone.jpg) | ![Shutters](captures/volets-ordinateur.jpg) |
+![Sensors by room](captures/capteurs-telephone.en.jpg)
 
 - One section per room, never grouped rooms: each opening on the left, its shutter on the right. Green closed, orange window open, red door open, grey offline.
 - Then motion, smoke and leaks, and a link to the Maintenance dashboard for batteries.
-- The **Shutters** dashboard has two "Open all" and "Close all" buttons, then each shutter by room.
 
 ### 4. Event log
 
-![48 h logbook](captures/journal-ordinateur.jpg)
+![48 h logbook](captures/journal-telephone.en.jpg)
 
 The last 48 hours: arming, disarming, triggers, and every door or window opened and closed. Motion sensors are left out, otherwise they drown everything else. The `journal-fiable` card keeps the log from staying empty in the mobile app ([troubleshooting](docs/guide.en.md#9-troubleshooting)).
 
@@ -120,12 +117,12 @@ The previous version, with no custom card (markdown + Mushroom, no history), is 
 
 ![Control centre](captures/centre-de-controle.en.jpg)
 
-The floor plan with **a live dot for every device**: doors and windows, shutters, motion, smoke, leaks, sirens, cameras, soundbar. Tap a dot for details. On top: alarm and camera status, date, and a button to the Alarm dashboard (which then shows a "Back" button). The plan is an SVG drawn for your own house (the screenshot shows a fictional one); an example is in `plans/`.
+The floor plan with **a live dot for every device**: doors and windows, shutters, motion, smoke, leaks, sirens, cameras, soundbar. Tap a dot for details. On top: alarm and camera status, date, and a button to the Alarm dashboard (which then shows a "Back" button). The plan is your own house (the screenshot shows a fictional one). Give a picture of your plan to Claude to redraw it as a vector plan, then place your sensors and cameras with the `tools/plan/placer-pastilles.html` page, which generates the code ([guide](docs/guide.en.md#control-centre-your-floor-plan-with-badges)).
 
 ## Cameras: Eufy, or anything else
 
 **Eufy (this setup)**: Eufy SoloCam cameras paired with a HomeBase 3. Home Assistant talks to them through a **Eufy bridge**:
-- the [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) add-on and the [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk) HACS integration, used here;
+- the [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) add-on and the [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk) integration (Marketplace), used here;
 - or the more common [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security) pair.
 
 The bridge logs in with a **secondary Eufy account** invited by the main one. It provides pictures, person detection, battery and the HomeBase mode (Away, Schedule, custom modes).
@@ -139,27 +136,30 @@ The bridge logs in with a **secondary Eufy account** invited by the main one. It
 
 | Folder | Content |
 |---|---|
-| `www/` | Custom cards: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `gros-bouton.js` (button card), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard) |
-| `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `volets.yaml` (shutters), `centre-de-controle.yaml` (control centre) |
-| `config/` | `automations.yaml` (10 automations), `helpers.yaml`, `secrets.example.yaml` |
+| `dist/` | `alarm-home-assistant.js`: every card in one file, installable from the Marketplace (`hacs.json`) |
+| `www/` | Card sources: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard) |
+| `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `centre-de-controle.yaml` (control centre) |
+| `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `helpers.yaml`, `secrets.example.yaml` |
 | `themes/` | `alarme.yaml`: the same colours everywhere |
-| `plans/` | `plan-exemple.svg`, a fictional floor plan |
+| `tools/plan/` | Control centre tools: `placer-pastilles.html` (place sensors and cameras on your plan, generates the YAML), `dessiner-plan.py` (example vector plan) |
+| `plans/` | `plan-exemple.svg`, a simple fictional plan |
 | `docs/` | Step-by-step guide ([English](docs/guide.en.md), [français](docs/guide.fr.md)) |
 
 Every entity in the examples belongs to a **fictional house** (`binary_sensor.fenetre_salon_contact` = living-room window, `cover.volet_chambre_1` = bedroom 1 shutter…). Replace them with yours. Entity names and labels are in French; the guide has a glossary.
 
 ## Quick start
 
-1. Install **Alarmo**, **Mushroom** and **expander-card** from HACS.
-2. Copy the `www/` files to `/config/www/` and add them as dashboard resources (type module).
-3. Create the helpers from `config/helpers.yaml`, then the automations from `config/automations.yaml`.
+1. Install **Alarmo**, **Mushroom** and **expander-card** from the **Marketplace** (the store built into Home Assistant since 2026.11, which replaces HACS).
+2. Add this repository as a Marketplace custom repository (type Dashboard) and install "Alarm Home Assistant cards". Or copy `dist/alarm-home-assistant.js` to `/config/www/` and add it as a resource.
+3. Copy `config/packages/alarme.yaml` to `/config/packages/` (helpers + automations) and replace the entities with yours.
 4. Create an empty dashboard and paste `dashboards/alarme.yaml` into the raw configuration editor.
+5. Draw your plan and place your sensors with `tools/plan/placer-pastilles.html`.
 
 Details are in the [guide](docs/guide.en.md).
 
 ## Requirements
 
-- Home Assistant 2025.x or newer ("sections" views)
+- Home Assistant 2025.x or newer ("sections" views); 2026.11 or newer to install from the Marketplace
 - [Alarmo](https://github.com/nielsfaber/alarmo)
 - [Mushroom](https://github.com/piitaya/lovelace-mushroom) v5
 - [expander-card](https://github.com/MelleD/lovelace-expander-card) (camera part only)

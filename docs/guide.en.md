@@ -65,7 +65,7 @@ Tip: with Zigbee2MQTT, turn on **availability** (Settings > Availability). A bat
 
 ## 2. Alarmo
 
-1. Install Alarmo from HACS, then add the integration.
+1. Install Alarmo from the Marketplace (formerly HACS), then add the integration.
 2. **Area**: one area "House" is enough. The entity is `alarm_control_panel.<name>`; the examples use `alarm_control_panel.alarmo`.
 3. **Modes** enabled: Away, Home, Night.
    - Exit delay: 60 s in all 3 modes.
@@ -86,14 +86,18 @@ Tip: with Zigbee2MQTT, turn on **availability** (Settings > Availability). A bat
 
 ## 3. Custom cards
 
-1. Copy `www/alarme-moderne.js`, `www/alertes-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` and `www/journal-fiable.js` to `/config/www/` (File editor add-on or Samba).
-2. Settings > Dashboards > ⋮ > Resources > Add:
-   - `/local/alarme-moderne.js` (JavaScript module)
-   - `/local/alertes-moderne.js` (JavaScript module)
-   - `/local/gros-bouton.js` (JavaScript module)
-   - `/local/carte-si-url.js` (JavaScript module)
-   - `/local/journal-fiable.js` (JavaScript module)
+Since Home Assistant 2026.11, the former HACS is built into Home Assistant as the **Marketplace**. The repository is ready for it: all cards are bundled in one file, `dist/alarm-home-assistant.js`, described by `hacs.json`.
+
+**With the Marketplace (recommended)**
+1. Marketplace > ⋮ > Custom repositories: add this repository's address, type **Dashboard**.
+2. Search for "Alarm Home Assistant cards", install, then reload the page. The resource is added for you, and repository updates come through the Marketplace.
+
+**By hand**
+1. Copy `dist/alarm-home-assistant.js` to `/config/www/`.
+2. Settings > Dashboards > ⋮ > Resources > Add: `/local/alarm-home-assistant.js` (JavaScript module).
 3. Reload the page (clear the browser cache if needed).
+
+The readable source of each card is in `www/`. After a change, `python3 tools/build.py` rebuilds `dist/alarm-home-assistant.js`.
 
 ### Card reference
 
@@ -118,7 +122,6 @@ The card lists every open `binary_sensor.*_contact`. If your sensors use another
 
 **`custom:alarme-rappel`** (mode reminder): `entite`, `titre`, `modes` (list). Each mode: `etat` (`armed_away`, `armed_home`, `armed_night`, `disarmed`), `nom` (name), `icone`, `couleur` (colour), `puces` (small tags on the right), `lignes` (lines: `icone` + `texte`, simple HTML allowed: `<b>`, and `<u>` which shows in the mode colour).
 
-**`custom:gros-bouton`** (button card): `nom` (title), `sous_titre` (subtitle), `icone`, `couleur`, `action` (e.g. `cover.close_cover`), `cible` (target), `donnees` (data), `confirmation`, `message_ok`.
 
 **`custom:carte-si-url`** (show if URL): `parametre`, `valeur`, `card`. Shows the card only when the address contains `?parametre=valeur`. Example: a "Back to control centre" chip, visible only when you came from there.
 
@@ -140,7 +143,16 @@ The card lists every open `binary_sensor.*_contact`. If your sensors use another
 
 ## 4. Helpers
 
-Create them in Settings > Devices & services > Helpers, with the names from `config/helpers.yaml`:
+**The fastest way: the package.** `config/packages/alarme.yaml` holds every helper and automation in one file. Copy it to `/config/packages/`, add to `configuration.yaml`:
+
+```yaml
+homeassistant:
+  packages: !include_dir_named packages
+```
+
+replace the fictional house's entities with yours, then restart. You can then skip the rest of sections 4 and 5.
+
+**Otherwise, one by one**: create them in Settings > Devices & services > Helpers, with the names from `config/helpers.yaml`:
 
 - `input_select.homebase_mode_affiche`: options `away`, `schedule`, `custom1`, `custom2`, `disarmed`
 - `input_text.alarme_mode_refuse`
@@ -171,7 +183,7 @@ The disarm code (#6) comes from `secrets.yaml`: copy `config/secrets.example.yam
 
 ## 6. Cameras
 
-1. Install a **Eufy bridge**: here the [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) add-on (add its add-on repository) and the [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk) HACS integration, discovered automatically; or [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Entity names may differ with the bridge. Use a **secondary Eufy account** invited by the main one (with admin rights), dedicated to the bridge.
+1. Install a **Eufy bridge**: here the [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) add-on (add its add-on repository) and the [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk) integration (Marketplace custom repository), discovered automatically; or [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Entity names may differ with the bridge. Use a **secondary Eufy account** invited by the main one (with admin rights), dedicated to the bridge.
 2. H.265 cameras (e.g. SoloCam S340): if the live view stays black in the browser, enable H.264 transcoding in the bridge options (uses CPU while watching).
 3. In the Eufy app:
    - create a custom mode **Delivery** (garage + front door only): it becomes `custom1`;
@@ -186,7 +198,7 @@ No Eufy cameras? Any camera Home Assistant supports will do (Reolink, Tapo, ONVI
 
 1. Settings > Dashboards > Add dashboard > "New dashboard from scratch". Name it e.g. "Alarme", URL `alarme-maison`.
 2. Open it, ⋮ > Edit, then ⋮ > Raw configuration editor, paste `dashboards/alarme.yaml`, save.
-3. Same for `volets.yaml`, `alertes.yaml` (URL `alertes-maison`) and `centre-de-controle.yaml` (URL `centre-de-controle`).
+3. Same for `alertes.yaml` (URL `alertes-maison`) and `centre-de-controle.yaml` (URL `centre-de-controle`).
 4. Optional: theme `themes/alarme.yaml` so built-in alarm controls use the same colours.
 5. To make it the start page: in Settings > Dashboards, open the dashboard settings and pick the option that makes it the default (depending on your HA version this applies to the device, the account, or everyone). Each user's profile can also choose their start dashboard.
 
@@ -217,11 +229,32 @@ Smoke / leak    ──► automation 10 ─► notification + input_text.dernier
 - **Clearing an alert** (a test, say): Settings > Helpers > the helper > empty value. It leaves the banner; in the history it stays until purged, unless its text starts with "TEST" (`ignorer` option).
 - **Adding an alert type** (gas, freezer…): one more `input_text` helper, one `input_text.set_value` line in the automation that alerts, and one line in `types` of both cards.
 
-### Control centre
+### Control centre: your floor plan with badges
 
-It is a `picture-elements` card: a floor-plan image with dots placed in percentages. For each sensor, 3 `conditional` elements (closed green, open red, grey "?" when offline). The plan can be an SVG drawn by hand (Inkscape) or generated by a script, in `/config/www/` or as a data URI. A fictional example is in `plans/plan-exemple.svg`.
+It is a `picture-elements` card: an image of the plan, and one badge per device placed in percentages (door or window, shutter, motion, smoke, leak, siren, camera, speaker). Each badge changes colour with the state: green at rest, red or orange when open, filled when there is an alert.
 
-Do not publish your real floor plan with the camera positions.
+It takes 3 steps, starting from the plan of **your** house.
+
+**1. Provide the plan.** A photo or scan of the paper plan, an architect's drawing, a screenshot from a floor-plan app: any readable 2D image.
+
+**2. Turn it into a clean vector plan.** Two ways:
+- **With Claude** (the simplest): give it the image with the request below. It redraws the plan as an SVG, in the style of `tools/plan/dessiner-plan.py` (walls, partitions, doors with their swing, windows, name and icon of each room).
+- **By hand**: copy `tools/plan/dessiner-plan.py` and change the lists of rooms, walls, doors and windows, or draw the plan in Inkscape. A plain PNG or JPG image also works, it is just less sharp.
+
+> Here is the 2D floor plan of my house (photo attached). Redraw it as a clean vector SVG, 1400 × 760, in the style of the `tools/plan/dessiner-plan.py` script from the alarm-home-assistant repository: thick outer walls, thin continuous partitions, every door with its opening and swing arc, windows in the walls, name and MDI icon for each room, terrace and outside areas dashed. Keep the rooms in the right place and proportions. Do not add badges. Give me the SVG file.
+
+**3. Place the badges.** Open `tools/plan/placer-pastilles.html` in a browser (double-click, nothing to install, nothing is sent over the Internet):
+1. "Load my plan": pick your SVG (or "Example plan" to try it).
+2. Pick a badge type, click on the plan to drop it, drag it to adjust.
+3. For each badge, type its entity (`binary_sensor.fenetre_salon_contact`, `camera.garden`…).
+4. "Generate YAML", then "Copy".
+5. Copy the plan to `/config/www/` (for example `/config/www/plan.svg`, path `/local/plan.svg`), create a `picture-elements` card on the Control centre dashboard and paste the code into its YAML editor.
+
+"Save project" keeps the plan and badges in a `pastilles.json` file so you can come back later.
+
+**Screen sizes**: positions are percentages of the image, so the plan and its badges stay right on a phone, a tablet and a computer. For a very wide screen, make a wider second version of the plan and show it with a screen condition (`conditional` + `screen`).
+
+Do not publish your real floor plan with the camera positions: the screenshots in this repository show a fictional house.
 
 ## 8. Lessons learned
 

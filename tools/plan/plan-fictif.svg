@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" width="1400" height="760" font-family="Roboto, Helvetica, Arial, sans-serif">
+<rect x="650" y="26" width="180" height="64" fill="#e9eff3" stroke="#a3acb6" stroke-width="2" stroke-dasharray="9 7"/>
+<text x="790" y="64" text-anchor="middle" font-size="16" fill="#8a97a6">Porche</text>
+<rect x="330" y="520" width="560" height="100" fill="#e9eff3" stroke="#a3acb6" stroke-width="2" stroke-dasharray="9 7"/>
+<text x="800" y="576" text-anchor="middle" font-size="18" fill="#8a97a6">Terrasse</text>
+<rect x="420" y="642" width="300" height="74" rx="6" fill="#4fc3f7" stroke="#d6cbb5" stroke-width="7"/>
+<text x="570" y="685" text-anchor="middle" font-size="15" font-weight="700" fill="#0d47a1">Piscine</text>
+<rect x="110" y="610" width="120" height="80" fill="#f8f6f1" stroke="#2b3440" stroke-width="7"/>
+<text x="170" y="720" text-anchor="middle" font-size="16" font-weight="700" fill="#2b3440">Abri de jardin</text>
+<polygon points="80,90 1320,90 1320,370 1010,370 1010,520 80,520" fill="#f8f6f1"/>
+<text x="200" y="316" text-anchor="middle" font-size="14" fill="#6b7785">Couloir</text>
+<line x1="280" y1="90" x2="280" y2="280" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="460" y1="90" x2="460" y2="280" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="580" y1="90" x2="580" y2="280" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="650" y1="90" x2="650" y2="280" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="830" y1="90" x2="830" y2="280" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="80" y1="280" x2="1010" y2="280" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="80" y1="340" x2="1010" y2="340" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="330" y1="340" x2="330" y2="520" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="700" y1="340" x2="700" y2="520" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="890" y1="340" x2="890" y2="520" stroke="#2b3440" stroke-width="7" stroke-linecap="square"/>
+<line x1="1010" y1="90" x2="1010" y2="370" stroke="#2b3440" stroke-width="10" stroke-linecap="square"/>
+<polygon points="80,90 1320,90 1320,370 1010,370 1010,520 80,520" fill="none" stroke="#2b3440" stroke-width="16" stroke-linejoin="miter"/>
+<line x1="225" y1="280" x2="267" y2="280" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="225" y1="280" x2="225" y2="238" stroke="#2b3440" stroke-width="3"/>
+<path d="M267 280 A42 42 0 0 0 225 238" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="405" y1="280" x2="447" y2="280" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="405" y1="280" x2="405" y2="238" stroke="#2b3440" stroke-width="3"/>
+<path d="M447 280 A42 42 0 0 0 405 238" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="500" y1="280" x2="540" y2="280" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="500" y1="280" x2="500" y2="240" stroke="#2b3440" stroke-width="3"/>
+<path d="M540 280 A40 40 0 0 0 500 240" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="595" y1="280" x2="635" y2="280" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="595" y1="280" x2="595" y2="240" stroke="#2b3440" stroke-width="3"/>
+<path d="M635 280 A40 40 0 0 0 595 240" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="670" y1="280" x2="810" y2="280" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="845" y1="280" x2="887" y2="280" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="845" y1="280" x2="845" y2="238" stroke="#2b3440" stroke-width="3"/>
+<path d="M887 280 A42 42 0 0 0 845 238" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="275" y1="340" x2="317" y2="340" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="275" y1="340" x2="275" y2="382" stroke="#2b3440" stroke-width="3"/>
+<path d="M317 340 A42 42 0 0 1 275 382" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="390" y1="340" x2="530" y2="340" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="715" y1="340" x2="757" y2="340" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="715" y1="340" x2="715" y2="382" stroke="#2b3440" stroke-width="3"/>
+<path d="M757 340 A42 42 0 0 1 715 382" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="960" y1="340" x2="1000" y2="340" stroke="#f8f6f1" stroke-width="11"/>
+<line x1="960" y1="340" x2="960" y2="380" stroke="#2b3440" stroke-width="3"/>
+<path d="M1000 340 A40 40 0 0 1 960 380" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="1010" y1="293" x2="1010" y2="335" stroke="#f8f6f1" stroke-width="14"/>
+<line x1="1010" y1="293" x2="1052" y2="293" stroke="#2b3440" stroke-width="3"/>
+<path d="M1010 335 A42 42 0 0 0 1052 293" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="722" y1="90" x2="770" y2="90" stroke="#f8f6f1" stroke-width="16"/>
+<line x1="722" y1="90" x2="722" y2="138" stroke="#2b3440" stroke-width="3"/>
+<path d="M770 90 A48 48 0 0 1 722 138" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="1010" y1="467" x2="1010" y2="507" stroke="#f8f6f1" stroke-width="16"/>
+<line x1="1010" y1="467" x2="970" y2="467" stroke="#2b3440" stroke-width="3"/>
+<path d="M1010 507 A40 40 0 0 1 970 467" fill="none" stroke="#8d98a5" stroke-width="1.6" stroke-dasharray="4 3"/>
+<rect x="150" y="82" width="60" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="150" y1="90" x2="210" y2="90" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="72" y="150" width="16" height="60" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="80" y1="150" x2="80" y2="210" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="340" y="82" width="60" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="340" y1="90" x2="400" y2="90" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="495" y="82" width="50" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="495" y1="90" x2="545" y2="90" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="890" y="82" width="60" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="890" y1="90" x2="950" y2="90" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="1312" y="200" width="16" height="60" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="1320" y1="200" x2="1320" y2="260" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="72" y="400" width="16" height="60" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="80" y1="400" x2="80" y2="460" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="175" y="512" width="60" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="175" y1="520" x2="235" y2="520" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="360" y="512" width="60" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="360" y1="520" x2="420" y2="520" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="460" y="512" width="140" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="460" y1="520" x2="600" y2="520" stroke="#7fb2d6" stroke-width="2"/>
+<rect x="765" y="512" width="60" height="16" fill="#fff" stroke="#2b3440" stroke-width="2"/>
+<line x1="765" y1="520" x2="825" y2="520" stroke="#7fb2d6" stroke-width="2"/>
+<line x1="1100" y1="370" x2="1260" y2="370" stroke="#fff" stroke-width="16"/><line x1="1100" y1="370" x2="1260" y2="370" stroke="#2b3440" stroke-width="4" stroke-dasharray="12 6"/>
+<path transform="translate(168.0 158.0) scale(1.0)" d="M18 10V7A2 2 0 0 0 16 5H8A2 2 0 0 0 6 7V10A2 2 0 0 0 4 12V17H5.33L6 19H7L7.67 17H16.33L17 19H18L18.67 17H20V12A2 2 0 0 0 18 10M11 10H8V7H11M16 10H13V7H16Z" fill="#53606e"/>
+<text x="180" y="200" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Chambre 1</text>
+<path transform="translate(358.0 158.0) scale(1.0)" d="M19,7H11V14H3V5H1V20H3V17H21V20H23V11A4,4 0 0,0 19,7M7,13A3,3 0 0,0 10,10A3,3 0 0,0 7,7A3,3 0 0,0 4,10A3,3 0 0,0 7,13Z" fill="#53606e"/>
+<text x="370" y="200" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Chambre 2</text>
+<path transform="translate(508.0 150.0) scale(1.0)" d="M21,14V15C21,16.91 19.93,18.57 18.35,19.41L19,22H17L16.5,20C16.33,20 16.17,20 16,20H8C7.83,20 7.67,20 7.5,20L7,22H5L5.65,19.41C4.07,18.57 3,16.91 3,15V14H2V12H20V5A1,1 0 0,0 19,4C18.5,4 18.12,4.34 18,4.79C18.63,5.33 19,6.13 19,7H13A3,3 0 0,1 16,4C16.06,4 16.11,4 16.17,4C16.58,2.84 17.69,2 19,2A3,3 0 0,1 22,5V14H21V14M19,14H5V15A3,3 0 0,0 8,18H16A3,3 0 0,0 19,15V14Z" fill="#53606e"/>
+<text x="520" y="192" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Salle</text>
+<text x="520" y="213" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">de bain</text>
+<path transform="translate(603.0 158.0) scale(1.0)" d="M9,22H17V19.5C19.41,17.87 21,15.12 21,12V4A2,2 0 0,0 19,2H15C13.89,2 13,2.9 13,4V12H3C3,15.09 5,18 9,19.5V22M5.29,14H18.71C18.14,15.91 16.77,17.5 15,18.33V20H11V18.33C9,18 5.86,15.91 5.29,14M15,4H19V12H15V4M16,5V8H18V5H16Z" fill="#53606e"/>
+<text x="615" y="200" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">WC</text>
+<path transform="translate(728.0 158.0) scale(1.0)" d="M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z" fill="#53606e"/>
+<text x="740" y="200" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Entrée</text>
+<path transform="translate(908.0 158.0) scale(1.0)" d="M3 6H21C21.55 6 22 6.45 22 7C22 7.55 21.55 8 21 8V19H19V17H15V19H13V8H5V19H3V8C2.45 8 2 7.55 2 7C2 6.45 2.45 6 3 6M16 10.5V11H18V10.5C18 10.22 17.78 10 17.5 10H16.5C16.22 10 16 10.22 16 10.5M16 14.5V15H18V14.5C18 14.22 17.78 14 17.5 14H16.5C16.22 14 16 14.22 16 14.5Z" fill="#53606e"/>
+<text x="920" y="200" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Bureau</text>
+<path transform="translate(1153.0 173.0) scale(1.0)" d="M19,20H17V11H7V20H5V9L12,5L19,9V20M8,12H16V14H8V12M8,15H16V17H8V15M16,18V20H8V18H16Z" fill="#53606e"/>
+<text x="1165" y="215" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Garage</text>
+<path transform="translate(193.0 378.0) scale(1.0)" d="M6 5C5.47 5 5 5.21 4.59 5.6S4 6.45 4 7V10C3.45 10 3 10.19 2.6 10.59S2 11.47 2 12V17H3.33L4 19H5L5.67 17H18.33L19 19H20L20.67 17H22V12C22 11.47 21.79 11 21.4 10.59C21 10.19 20.55 10 20 10V7C20 6.45 19.81 6 19.41 5.6S18.53 5 18 5M6 7H11V10H6M13 7H18V10H13Z" fill="#53606e"/>
+<text x="205" y="420" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Chambre</text>
+<text x="205" y="441" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">parents</text>
+<path transform="translate(528.0 398.0) scale(1.0)" d="M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z" fill="#53606e"/>
+<text x="540" y="440" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Salon</text>
+<path transform="translate(783.0 388.0) scale(1.0)" d="M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z" fill="#53606e"/>
+<text x="795" y="430" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Cuisine</text>
+<path transform="translate(938.0 378.0) scale(1.0)" d="M14.83,11.17C16.39,12.73 16.39,15.27 14.83,16.83C13.27,18.39 10.73,18.39 9.17,16.83L14.83,11.17M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M10,4A1,1 0 0,0 9,5A1,1 0 0,0 10,6A1,1 0 0,0 11,5A1,1 0 0,0 10,4M12,8A6,6 0 0,0 6,14A6,6 0 0,0 12,20A6,6 0 0,0 18,14A6,6 0 0,0 12,8Z" fill="#53606e"/>
+<text x="950" y="420" text-anchor="middle" font-size="18" font-weight="700" fill="#2b3440">Buanderie</text>
+</svg>
