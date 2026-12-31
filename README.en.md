@@ -1,28 +1,61 @@
-# Home alarm for Home Assistant: a complete security setup
+# Build your own home alarm with Home Assistant
 
 [🇫🇷 Français](README.md) · 🇬🇧 English
 
-A **complete alarm configuration** for Home Assistant, built on [Alarmo](https://github.com/nielsfaber/alarmo), with dashboards that are **easy to use at any age**.
+Home Assistant is usually talked about for smart lights or heating. This repository is about something else: **building a real home alarm**, step by step, with [Alarmo](https://github.com/nielsfaber/alarmo), affordable sensors and a **clean dashboard that is easy to use at any age**.
 
-The idea: a home alarm that everyone in the family can use without explanations. You see at a glance whether the alarm is on and whether anything is open, you change mode with one big button, and each mode says in a few words what it does. Everything else happens on its own.
+It is for people who want to protect their home without a monitoring subscription, and who want an alarm the whole family can use: you see at a glance whether the alarm is on and whether anything is open, you change mode with one button, and each mode says in a few words what it does.
 
 The screenshots show the French interface. The custom cards switch to English automatically when your Home Assistant user language is English.
 
 ![Alarm dashboard on a computer](captures/alarme-ordinateur.jpg)
 
-## A security system, not just an alarm
+## What to buy
+
+### The core of an alarm
+
+| Hardware | Why | How many |
+|---|---|---|
+| **A Home Assistant box** | The brain of the alarm (Home Assistant Green, Raspberry Pi, mini PC…) | 1 |
+| **A Zigbee stick or gateway** | Lets Home Assistant talk to the sensors, with no Wi-Fi and no cloud | 1 |
+| **Contact sensors** | One per outside door, French window, sliding door and reachable window. This is the core: you know what is open before arming, and a break-in triggers at once | 1 per opening |
+| **Motion (presence) sensors** | In the rooms people walk through (hall, corridor, living room): they catch someone who got in without opening a watched door | 2 or 3 |
+| **Sirens** | An alarm that makes no noise scares no one. At least one indoor siren, ideally one outdoors | 1 to 3 |
+| **Outdoor cameras** | See what happens, detect a *person* (not a cat), record. They follow the alarm mode | 2 to 4 |
+
+Why **Zigbee**: sensors last 1 to 2 years on a coin cell, keep working when the Internet is down, are cheap, and mains-powered devices (shutter modules, plugs) strengthen the network. Prefer Zigbee sensors over battery Wi-Fi sensors, which drain fast and often depend on a cloud.
+
+### Going further
+
+| Hardware | What it adds |
+|---|---|
+| **Roller shutter modules** | Shutters close on their own when you leave or at night |
+| **Smoke and water leak sensors** | Phone alert, 24/7 |
+| **Speaker or soundbar** | Voice announcements: "You have 60 seconds to leave", "Alarm disarmed" |
+
+The [guide](docs/guide.en.md#1-what-to-buy) explains what to choose.
+
+## The steps
+
+1. **Install the hardware**: Zigbee stick, then pair the sensors room by room ([guide, section 1](docs/guide.en.md#1-what-to-buy)).
+2. **Set up the alarm with Alarmo**: Away, Home, Night modes, entry and exit delays, disarm code ([section 2](docs/guide.en.md#2-alarmo)).
+3. **Install the dashboard**: custom cards and example dashboards ([sections 3 and 7](docs/guide.en.md#3-custom-cards)).
+4. **Add the automations**: sirens, notifications, announcements, shutters ([section 5](docs/guide.en.md#5-automations)).
+5. **Connect the cameras** ([section 6](docs/guide.en.md#6-cameras)).
+
+## What the whole setup does
 
 | Part | Role | Example hardware |
 |---|---|---|
 | **Alarmo** | The brain: Away, Home, Night modes, entry and exit delays, code to disarm | HACS integration |
-| **Contact sensors** | Doors, windows, French windows, sliding doors | Zigbee (Aqara, Sonoff…) |
+| **Contact sensors** | Doors, windows, French windows, sliding doors | Zigbee |
 | **Motion sensors** | Presence inside (Away and Home) | Zigbee |
-| **Roller shutters** | Close on their own in Away and Night; opening one in the morning ends Night mode | Zigbee shutter modules |
-| **Outdoor cameras** | Follow the alarm, detect people | Eufy + HomeBase through a Eufy bridge (see below); other cameras work too |
-| **Sirens** | Indoor during an alarm; outdoor radar siren armed only when a *person* is seen | Zigbee, Tuya solar |
-| **Voice announcements** | "You have 60 seconds to leave", "Alarm disarmed", what is open | Soundbar or smart speaker (DLNA, Cast…) |
+| **Sirens** | Indoor during an alarm; outdoor radar siren armed only when a *person* is seen | Zigbee, solar siren |
 | **Notifications** | Critical alert on the phone, refused arming with what is open | Home Assistant app |
-| **Smoke and leaks** | Shown on the dashboard, outside the alarm | Zigbee |
+| **Outdoor cameras** | Follow the alarm, detect people | Eufy + HomeBase through a bridge (see below); other cameras work too |
+| *Optional* **Roller shutters** | Close on their own in Away and Night; opening one in the morning ends Night mode | Zigbee shutter modules |
+| *Optional* **Voice announcements** | Exit delay, disarming, what is open | Soundbar or smart speaker (DLNA, Cast…) |
+| *Optional* **Smoke and leaks** | Shown on the dashboard, phone alert, outside the alarm | Zigbee |
 
 ## The dashboards
 
@@ -35,7 +68,7 @@ The everyday dashboard, in 3 blocks: **Alarm**, **Cameras**, **Sensors**. On a p
 | ![Disarmed](captures/etat-desarme-telephone.jpg) | ![Night mode](captures/etat-nuit-ouvertures-telephone.jpg) | ![Mode reminder](captures/rappel-des-modes-telephone.jpg) |
 
 - **Status banner**: green when disarmed, red when armed, pulsing orange while arming. Below it, what is open and for how long.
-- **4 big buttons**: Away, Home, Night, Disarmed. Arming is one tap; a keypad appears to disarm.
+- **4 buttons**: Away, Home, Night, Disarmed. Arming is one tap; a keypad appears to disarm.
 - **What each mode does**: what is watched, delays, shutters, sirens, cameras. The current mode is outlined.
 - **Force on the 2nd try (Home mode only)**: if a window blocks arming, asking for Home again within 2 minutes arms anyway and closes that window's shutter. In Away and Night everything must be closed.
 - **Night mode ends by itself** in the morning: at 7:00, when a shutter opens, or when someone gets up between 6:00 and 7:00. Silently, so nobody is woken up.
@@ -59,7 +92,7 @@ The everyday dashboard, in 3 blocks: **Alarm**, **Cameras**, **Sensors**. On a p
 
 - One section per room, never grouped rooms: each opening on the left, its shutter on the right. Green closed, orange window open, red door open, grey offline.
 - Then motion, smoke and leaks, and a link to the Maintenance dashboard for batteries.
-- The **Shutters** dashboard has two very big "Open all" and "Close all" buttons, then each shutter by room.
+- The **Shutters** dashboard has two "Open all" and "Close all" buttons, then each shutter by room.
 
 ### 4. Event log
 
@@ -69,9 +102,9 @@ The last 48 hours: arming, disarming, triggers, and every door or window opened 
 
 ### 5. Control centre
 
-![Control centre](captures/centre-de-controle.jpg)
+![Control centre](captures/centre-de-controle.en.jpg)
 
-The floor plan with **a live dot for every device**: doors and windows, shutters, motion, smoke, leaks, sirens, cameras, soundbar. Tap a dot for details. On top: alarm and camera status, date, weather, and a button to the Alarm dashboard (which then shows a "Back" button). The plan is an SVG drawn for the house; a fictional example is in `plans/`.
+The floor plan with **a live dot for every device**: doors and windows, shutters, motion, smoke, leaks, sirens, cameras, soundbar. Tap a dot for details. On top: alarm and camera status, date, and a button to the Alarm dashboard (which then shows a "Back" button). The plan is an SVG drawn for your own house (the screenshot shows a fictional one); an example is in `plans/`.
 
 ## Cameras: Eufy, or anything else
 
@@ -90,12 +123,12 @@ The bridge logs in with a **secondary Eufy account** invited by the main one. It
 
 | Folder | Content |
 |---|---|
-| `www/` | Custom cards: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `gros-bouton.js` (big button), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook) |
+| `www/` | Custom cards: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `gros-bouton.js` (button card), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook) |
 | `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `volets.yaml` (shutters), `centre-de-controle.yaml` (control centre) |
 | `config/` | `automations.yaml` (9 automations), `helpers.yaml`, `secrets.example.yaml` |
 | `themes/` | `alarme.yaml`: the same colours everywhere |
 | `plans/` | `plan-exemple.svg`, a fictional floor plan |
-| `docs/` | Step-by-step install guide ([English](docs/guide.en.md), [français](docs/guide.fr.md)) |
+| `docs/` | Step-by-step guide ([English](docs/guide.en.md), [français](docs/guide.fr.md)) |
 
 Every entity in the examples belongs to a **fictional house** (`binary_sensor.fenetre_salon_contact` = living-room window, `cover.volet_chambre_1` = bedroom 1 shutter…). Replace them with yours. Entity names and labels are in French; the guide has a glossary.
 

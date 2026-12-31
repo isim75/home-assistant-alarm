@@ -1,8 +1,8 @@
-# Installation guide
+# Build your alarm, step by step
 
 [🇫🇷 Français](guide.fr.md) · 🇬🇧 English
 
-This guide walks through a complete alarm setup on Home Assistant with Alarmo, in order. The goal is that anyone, from a child to a grandparent, can use it without a manual. The examples use a fictional house: hallway, living room (window + sliding door), kitchen, 2 bedrooms, office, bathroom, garage.
+This guide walks through a complete alarm setup on Home Assistant with Alarmo, in order. The goal is that the whole family can use it without a manual. The examples use a fictional house: hallway, living room (window + sliding door), kitchen, 2 bedrooms, office, bathroom, garage.
 
 ## Glossary (French names used in the files)
 
@@ -22,7 +22,34 @@ This guide walks through a complete alarm setup on Home Assistant with Alarmo, i
 
 Card option names are French (`entite`, `exclure`…), but English aliases are accepted (`entity`, `exclude`, `open_link`, `show_cameras`, `cameras_display`, `cameras_real`, `title`, `door_pattern`, `lang`). Translate the labels in the YAML (`primary: Fenêtre` → `primary: Window`, etc.) as you like.
 
-## 1. Example hardware
+## 1. What to buy
+
+### The base: Home Assistant and Zigbee
+
+- **Home Assistant**: a dedicated box (Home Assistant Green or Yellow), a Raspberry Pi 4/5 or a mini PC. Use Ethernet and, if you can, a small UPS: an alarm must survive a power cut.
+- **A Zigbee stick** (coordinator): for example Home Assistant Connect ZBT-1/ZBT-2 or a Sonoff Zigbee 3.0 stick. Put it on a 50 cm to 1 m **USB extension cable**, away from the box and the Wi-Fi router, or sensors will drop out.
+- **The Zigbee software**: ZHA (built into Home Assistant, the simplest) or Zigbee2MQTT (more settings, used in this example). Both work with Alarmo.
+- **The Zigbee mesh**: every mains-powered device (shutter module, plug, mains siren) relays the signal. If a sensor is far away (garage, garden shed), add a Zigbee plug halfway.
+
+### The sensors
+
+| Sensor | Where | Tips |
+|---|---|---|
+| **Contact sensor** (door/window) | Every outside door, French window, sliding door, reachable ground-floor window, garage door | Small, coin cell (CR2032), magnet on the moving part. Aqara, Sonoff, Tuya Zigbee… Check the maximum magnet gap on sliding doors |
+| **Presence sensor** (motion) | Hall, corridor, living area: where an intruder has to walk | A classic PIR is enough for an alarm and reacts fast. Radar (mmWave) sensors also see a still person, handy for lighting but more prone to false alarms. Do not aim at a window or a radiator. With pets, pick a "pet immune" model and keep PIRs out of Night mode |
+| **Indoor siren** | Corridor or hall, up high | Zigbee, mains-powered if possible (it also relays). Check the stated loudness (90 dB or more) |
+| **Outdoor siren** | A wall visible from the street | Solar models with a flash deter. Beware: some have their own radar and sound on their own; in this example the siren is armed only when a camera sees a *person* |
+| **Outdoor cameras** | Entrance, garage, garden, back of the house | Pick cameras that detect *people* (not just motion) and that Home Assistant supports. See [section 6](#6-cameras) |
+
+For an average house, plan roughly: 1 Zigbee stick, 10 to 25 contact sensors, 2 or 3 presence sensors, 1 or 2 indoor sirens, 1 outdoor siren and 2 to 4 cameras.
+
+### Going further
+
+- **Zigbee roller-shutter modules**: shutters close in Away and Night, and opening one in the morning ends Night mode.
+- **Zigbee smoke and leak sensors**: critical phone alert, even when the alarm is off.
+- **A speaker or soundbar** supported by Home Assistant (DLNA, Cast…) for voice announcements.
+
+### Example hardware
 
 | Role | Example | Note |
 |---|---|---|
@@ -86,11 +113,11 @@ The card lists every open `binary_sensor.*_contact`. If your sensors use another
 
 **`custom:alarme-cameras`** (camera-mode banner): same `cameras_affiche`, `cameras_reel`, `langue` options.
 
-**`custom:alarme-modes`** (4 big buttons): `entite`, `langue`. The keypad appears when Alarmo needs a code to disarm.
+**`custom:alarme-modes`** (4 buttons): `entite`, `langue`. The keypad appears when Alarmo needs a code to disarm.
 
 **`custom:alarme-rappel`** (mode reminder): `entite`, `titre`, `modes` (list). Each mode: `etat` (`armed_away`, `armed_home`, `armed_night`, `disarmed`), `nom` (name), `icone`, `couleur` (colour), `puces` (small tags on the right), `lignes` (lines: `icone` + `texte`, simple HTML allowed: `<b>`, and `<u>` which shows in the mode colour).
 
-**`custom:gros-bouton`** (big button): `nom` (title), `sous_titre` (subtitle), `icone`, `couleur`, `action` (e.g. `cover.close_cover`), `cible` (target), `donnees` (data), `confirmation`, `message_ok`.
+**`custom:gros-bouton`** (button card): `nom` (title), `sous_titre` (subtitle), `icone`, `couleur`, `action` (e.g. `cover.close_cover`), `cible` (target), `donnees` (data), `confirmation`, `message_ok`.
 
 **`custom:carte-si-url`** (show if URL): `parametre`, `valeur`, `card`. Shows the card only when the address contains `?parametre=valeur`. Example: a "Back to control centre" chip, visible only when you came from there.
 
@@ -127,7 +154,7 @@ Adapt in each block: entity_ids, `notify.mobile_app_mon_telephone`, `media_playe
 
 The disarm code (#6) comes from `secrets.yaml`: copy `config/secrets.example.yaml` to `/config/secrets.yaml` with your code. `!secret` only works in YAML files; if you create the automation in the visual editor you will have to type the code there, and never publish that automation.
 
-## 6. Eufy cameras
+## 6. Cameras
 
 1. Install a **Eufy bridge**: here the [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) add-on (add its add-on repository) and the [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk) HACS integration, discovered automatically; or [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Entity names may differ with the bridge. Use a **secondary Eufy account** invited by the main one (with admin rights), dedicated to the bridge.
 2. H.265 cameras (e.g. SoloCam S340): if the live view stays black in the browser, enable H.264 transcoding in the bridge options (uses CPU while watching).
@@ -156,7 +183,7 @@ Do not publish your real floor plan with the camera positions.
 
 ## 8. Lessons learned
 
-- **Big and few things**: no warning banners, no sirens or automations on the everyday dashboard; keep those for an admin dashboard. One room per heading, never grouped rooms.
+- **Few things, easy to read**: no warning banners, no sirens or automations on the everyday dashboard; keep those for an admin dashboard. One room per heading, never grouped rooms.
 - **The logbook** drowns under motion sensors: keep only the alarm and the openings.
 - **A leak sensor** that never reported stays "unknown": show OK, and red only when "on".
 - **Zigbee shutters**: a shutter stopped halfway down reports "open". To detect someone getting up, listen for "opening".

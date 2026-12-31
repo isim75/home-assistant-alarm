@@ -1,10 +1,37 @@
-# Guide d'installation
+# Construire son alarme, pas à pas
 
 🇫🇷 Français · [🇬🇧 English](guide.en.md)
 
-Ce guide reprend, dans l'ordre, la mise en place d'une alarme complète sur Home Assistant avec Alarmo. Le but est que n'importe qui, enfant comme grand-parent, puisse s'en servir sans mode d'emploi. Les exemples utilisent une maison fictive : entrée, salon (fenêtre + baie vitrée), cuisine, 2 chambres, bureau, salle de bain, garage.
+Ce guide reprend, dans l'ordre, la mise en place d'une alarme complète sur Home Assistant avec Alarmo. Le but est que toute la famille puisse s'en servir sans mode d'emploi. Les exemples utilisent une maison fictive : entrée, salon (fenêtre + baie vitrée), cuisine, 2 chambres, bureau, salle de bain, garage.
 
-## 1. Le matériel de l'exemple
+## 1. Le matériel à acheter
+
+### La base : Home Assistant et Zigbee
+
+- **Home Assistant** : une box dédiée (Home Assistant Green ou Yellow), un Raspberry Pi 4/5 ou un mini-PC. Branchez-la en Ethernet et, si possible, sur un petit onduleur : une alarme doit tenir une coupure de courant.
+- **Une clé Zigbee** (coordinateur) : par exemple Home Assistant Connect ZBT-1/ZBT-2 ou une clé Sonoff Zigbee 3.0. Branchez-la sur une **rallonge USB** de 50 cm à 1 m, loin de la box et du Wi-Fi, sinon les capteurs décrochent.
+- **Le logiciel Zigbee** : ZHA (intégré à Home Assistant, le plus simple) ou Zigbee2MQTT (plus de réglages, utilisé dans cet exemple). Les deux fonctionnent avec Alarmo.
+- **Le réseau Zigbee maillé** : chaque appareil branché sur le secteur (module de volet, prise, sirène sur secteur) relaie le signal. Si un capteur est loin (garage, abri de jardin), ajoutez une prise Zigbee à mi-chemin.
+
+### Les capteurs
+
+| Capteur | Où | Conseils |
+|---|---|---|
+| **Détecteur d'ouverture** (contact de porte/fenêtre) | Chaque porte extérieure, porte-fenêtre, baie vitrée, fenêtre accessible du rez-de-chaussée, porte de garage | Petit, à pile bouton (CR2032), aimant sur l'ouvrant. Aqara, Sonoff, Tuya Zigbee… Vérifiez l'écart maximal entre aimant et capteur sur les baies coulissantes |
+| **Détecteur de présence** (mouvement) | Entrée, couloir, pièce de vie : là où un intrus passe forcément | Un PIR classique suffit pour une alarme ; il réagit vite. Les radars (mmWave) voient aussi une personne immobile, utile pour l'éclairage mais plus sensibles aux faux positifs. Évitez de viser une fenêtre ou un radiateur. Si vous avez des animaux, choisissez un modèle « pet immune » et laissez les PIR hors du mode Nuit |
+| **Sirène intérieure** | Couloir ou entrée, en hauteur | Zigbee, alimentée sur secteur de préférence (elle sert aussi de relais). Vérifiez la puissance annoncée (90 dB et plus) |
+| **Sirène extérieure** | Façade visible depuis la rue | Les modèles solaires avec flash dissuadent. Attention : certaines ont leur propre radar qui sonne tout seul ; dans cet exemple, la sirène n'est armée que si une caméra voit une *personne* |
+| **Caméras extérieures** | Entrée, garage, jardin, arrière de la maison | Choisissez des caméras qui détectent les *personnes* (pas seulement le mouvement) et qui sont reconnues par Home Assistant. Voir la [section 6](#6-les-caméras) |
+
+Pour une maison de taille moyenne, comptez environ : 1 clé Zigbee, 10 à 25 détecteurs d'ouverture, 2 ou 3 détecteurs de présence, 1 ou 2 sirènes intérieures, 1 sirène extérieure et 2 à 4 caméras.
+
+### Pour aller plus loin
+
+- **Modules de volets roulants** Zigbee : les volets se ferment en Absent et en Nuit, et leur ouverture le matin arrête le mode Nuit.
+- **Détecteurs de fumée et de fuite** Zigbee : alerte critique sur le téléphone, même alarme désarmée.
+- **Une enceinte ou une barre de son** reconnue par Home Assistant (DLNA, Cast…) pour les annonces vocales.
+
+### Le matériel de l'exemple
 
 | Rôle | Exemple | Remarque |
 |---|---|---|
@@ -109,7 +136,7 @@ Dans `config/automations.yaml` :
 
 Le code de désarmement (n° 6) vient de `secrets.yaml` : copiez `config/secrets.example.yaml` dans `/config/secrets.yaml` avec votre code. `!secret` ne marche que dans les fichiers YAML ; si vous créez l'automatisation dans l'éditeur visuel, il faudra y écrire le code, et ne jamais publier cette automatisation.
 
-## 6. Les caméras Eufy
+## 6. Les caméras
 
 1. Installez un **pont Eufy** : ici l'add-on [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) (dépôt d'add-ons à ajouter) et l'intégration HACS [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk), découverte automatiquement ; ou bien [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Les noms d'entités peuvent différer selon le pont. Utilisez un **compte Eufy secondaire** invité par le compte principal (avec les droits admin), réservé au pont.
 2. Caméras en H.265 (SoloCam S340 par exemple) : si le direct reste noir dans le navigateur, activez le transcodage H.264 dans les options du pont (coûte du processeur pendant le visionnage).
@@ -138,7 +165,7 @@ Ne publiez pas le plan réel de votre maison avec l'emplacement des caméras.
 
 ## 8. Ce que l'expérience a appris
 
-- **Gros et peu de choses** : pas de bandeaux d'avertissement, pas de sirènes ni d'automatisations sur le tableau de tous les jours, réservez-les à un tableau d'administration. Une pièce par sous-titre, jamais de pièces regroupées.
+- **Peu de choses, bien lisibles** : pas de bandeaux d'avertissement, pas de sirènes ni d'automatisations sur le tableau de tous les jours, réservez-les à un tableau d'administration. Une pièce par sous-titre, jamais de pièces regroupées.
 - **Le journal** se noie sous les détecteurs de présence : ne mettez que l'alarme et les ouvertures.
 - **Un détecteur de fuite** qui n'a jamais rien envoyé reste « inconnu » : affichez OK, et rouge seulement s'il est « on ».
 - **Volets Zigbee** : un volet arrêté en cours de descente passe en « open ». Pour détecter un lever, écoutez « opening ».
