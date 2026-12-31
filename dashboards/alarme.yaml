@@ -1,0 +1,438 @@
+# Tableau « Alarme » — exemple complet pour une maison fictive
+# "Alarm" dashboard — full example for a fictional house
+#
+# FR : Paramètres > Tableaux de bord > Ajouter > « Nouveau tableau de bord à partir de zéro »,
+#      puis ⋮ > Modifier > ⋮ > Éditeur de configuration brute, et collez ce fichier.
+#      Remplacez les entity_id par les vôtres (chercher/remplacer).
+# EN : Settings > Dashboards > Add > "New dashboard from scratch",
+#      then ⋮ > Edit > ⋮ > Raw configuration editor, paste this file.
+#      Replace the entity_ids with yours (search/replace).
+#
+# Prérequis / requirements: Mushroom, expander-card (HACS), www/alarme-moderne.js,
+# www/carte-si-url.js, www/journal-fiable.js, Alarmo. The Eufy part is optional: delete the "Caméras" section if you have none.
+#
+# Les ancres YAML (&porte, &fenetre, *porte…) évitent de répéter les mêmes cartes ;
+# l'éditeur de HA les développe à l'enregistrement.
+# YAML anchors avoid repeating the same card; HA expands them when saving.
+
+x-modeles:
+  porte: &porte
+    type: custom:mushroom-template-card
+    tap_action: { action: more-info }
+    icon_tap_action: { action: more-info }
+    secondary: "{% if is_state(entity,'on') %}Ouverte{% elif is_state(entity,'off') %}Fermée{% else %}Hors ligne{% endif %}"
+    icon: "{{ 'mdi:door-open' if is_state(entity,'on') else 'mdi:door-closed' }}"
+    color: "{% if is_state(entity,'on') %}red{% elif is_state(entity,'off') %}green{% else %}disabled{% endif %}"
+  fenetre: &fenetre
+    type: custom:mushroom-template-card
+    tap_action: { action: more-info }
+    icon_tap_action: { action: more-info }
+    secondary: "{% if is_state(entity,'on') %}Ouverte{% elif is_state(entity,'off') %}Fermée{% else %}Hors ligne{% endif %}"
+    icon: "{{ 'mdi:window-open-variant' if is_state(entity,'on') else 'mdi:window-closed-variant' }}"
+    color: "{% if is_state(entity,'on') %}orange{% elif is_state(entity,'off') %}green{% else %}disabled{% endif %}"
+  volet: &volet
+    type: custom:mushroom-cover-card
+    name: Volet
+    icon: mdi:roller-shade
+    icon_color: blue
+    fill_container: true
+    tap_action: { action: more-info }
+  mouvement: &mouvement
+    type: custom:mushroom-template-card
+    vertical: true
+    tap_action: { action: more-info }
+    icon_tap_action: { action: more-info }
+    secondary: "{{ 'Mouvement' if is_state(entity,'on') else 'Calme' }}"
+    icon: "{{ 'mdi:motion-sensor' if is_state(entity,'on') else 'mdi:motion-sensor-off' }}"
+    color: "{{ 'blue' if is_state(entity,'on') else 'disabled' }}"
+  bouton_cam: &bouton_cam
+    type: custom:mushroom-template-card
+    entity: select.homebase_arming_mode
+    vertical: true
+
+views:
+  - title: Alarme
+    path: alarme
+    icon: mdi:shield-home
+    type: sections
+    max_columns: 3
+    theme: alarme            # facultatif / optional: themes/alarme.yaml
+    sections:
+
+      # ───────────── Bloc 1 : Alarme ─────────────
+      - type: grid
+        background: true
+        cards:
+          # Bouton retour visible seulement si on arrive avec ?depuis=centre
+          # Back chip shown only when the URL contains ?depuis=centre
+          - type: custom:carte-si-url
+            parametre: depuis
+            valeur: centre
+            card:
+              type: custom:mushroom-chips-card
+              alignment: start
+              chips:
+                - type: template
+                  content: Retour au Centre de contrôle
+                  icon: mdi:arrow-left
+                  icon_color: blue
+                  tap_action: { action: navigate, navigation_path: /centre-de-controle/plan }
+
+          - type: custom:alarme-etat
+            entite: alarm_control_panel.alarmo
+            lien_ouvertures: /alarme-maison/ouvertures
+            afficher_cameras: false          # les caméras ont leur propre bandeau plus bas
+            exclure: []                      # capteurs *_contact à ignorer / contacts to ignore
+
+          - type: custom:alarme-modes
+            entite: alarm_control_panel.alarmo
+
+          - type: custom:alarme-rappel
+            entite: alarm_control_panel.alarmo
+            titre: Ce que fait chaque mode
+            modes:
+              - etat: armed_away
+                nom: Absent
+                icone: mdi:shield-lock
+                couleur: "#ef4444"
+                puces: [Sortie 1 min, Retour 1 min]
+                lignes:
+                  - { icone: mdi:shield-check-outline, texte: "<b>Alarme</b> : portes, fenêtres, mouvements" }
+                  - { icone: mdi:lock-alert, texte: "<u>Tout doit être fermé</u> : pas de forçage possible" }
+                  - { icone: mdi:window-shutter-cog, texte: "<u>Volets se ferment</u>" }
+                  - { icone: mdi:bullhorn-variant, texte: "Sirènes int. + ext." }
+                  - { icone: mdi:cctv, texte: "<b>Caméras</b> : surveillent + <u>sonnent</u>" }
+              - etat: armed_home
+                nom: Partiel
+                icone: mdi:home-lock
+                couleur: "#f59e0b"
+                puces: [Sortie 1 min, Retour 1 min]
+                lignes:
+                  - { icone: mdi:shield-check-outline, texte: "<b>Alarme</b> : portes, fenêtres, mouvements" }
+                  - { icone: mdi:lock-open-alert, texte: "<u>Forçage possible</u> : si une ouverture bloque, redemandez Partiel dans les 2&#160;min" }
+                  - { icone: mdi:window-shutter-open, texte: "<u>Volets restent en place</u>" }
+                  - { icone: mdi:bullhorn-variant, texte: "Sirènes int. + ext." }
+              - etat: armed_night
+                nom: Nuit
+                icone: mdi:weather-night
+                couleur: "#6366f1"
+                puces: [Sortie 1 min, Retour 1 min]
+                lignes:
+                  - { icone: mdi:shield-check-outline, texte: "<b>Alarme</b> : portes, fenêtres (pas mouvements)" }
+                  - { icone: mdi:window-shutter-cog, texte: "<u>Volets se ferment</u>" }
+                  - { icone: mdi:bullhorn-variant, texte: "Sirènes int. seulement" }
+                  - { icone: mdi:weather-sunset-up, texte: "<u>Arrêt auto</u> : 7h, ouverture de volet ou lever entre 6h et 7h" }
+              - etat: disarmed
+                nom: Désarmé
+                icone: mdi:shield-off
+                couleur: "#10b981"
+                lignes:
+                  - { icone: mdi:shield-off-outline, texte: "<b>Alarme</b> : coupée" }
+
+      # ───────────── Bloc 2 : Caméras (facultatif / optional) ─────────────
+      - type: grid
+        background: true
+        cards:
+          - { type: heading, heading: Caméras, icon: mdi:cctv, heading_style: title }
+          # Vignette = image caméra + % de batterie sur une seule ligne
+          # Thumbnail = camera picture + battery % on one line
+          - type: picture-entity
+            entity: sensor.camera_porte_entree_battery
+            camera_image: camera.porte_entree
+            camera_view: auto
+            name: Porte d’entrée
+            tap_action: { action: more-info, entity: camera.porte_entree }
+            grid_options: { columns: 6, rows: 3 }
+          - type: picture-entity
+            entity: sensor.camera_jardin_battery
+            camera_image: camera.jardin
+            camera_view: auto
+            name: Jardin
+            tap_action: { action: more-info, entity: camera.jardin }
+            grid_options: { columns: 6, rows: 3 }
+
+          - type: custom:alarme-cameras
+            cameras_affiche: input_select.homebase_mode_affiche
+            cameras_reel: select.homebase_arming_mode
+            grid_options: { columns: 12, rows: auto }
+
+          # Réglages manuels repliés par défaut (toujours repliés à l'ouverture : pas de storage-id)
+          # Manual settings, always collapsed when the page opens (no storage-id)
+          - type: custom:expander-card
+            expanded: false
+            clear: true
+            gap: 8px
+            padding: 0px
+            child-padding: 0px
+            title-card-clickable: true
+            grid_options: { columns: 12, rows: auto }
+            title-card:
+              type: custom:mushroom-template-card
+              primary: Paramètres avancés de la HomeBase
+              secondary: Modes des caméras, réservé expert
+              icon: mdi:cog
+              color: blue
+            cards:
+              - type: grid
+                columns: 3
+                square: false
+                cards:
+                  # Paire actif (coloré, ✓) / inactif (gris, appui = choisir) selon le helper d'affichage
+                  # Active (coloured ✓) / inactive (grey, tap = select) pair driven by the display helper
+                  - <<: *bouton_cam
+                    primary: Absent ✓
+                    icon: mdi:shield-lock
+                    color: red
+                    tap_action: { action: none }
+                    visibility: [{ condition: state, entity: input_select.homebase_mode_affiche, state: away }]
+                  - <<: *bouton_cam
+                    primary: Absent
+                    icon: mdi:shield-lock
+                    color: disabled
+                    tap_action: { action: perform-action, perform_action: select.select_option, target: { entity_id: select.homebase_arming_mode }, data: { option: away } }
+                    visibility: [{ condition: state, entity: input_select.homebase_mode_affiche, state_not: away }]
+                  - <<: *bouton_cam
+                    primary: Programme ✓
+                    icon: mdi:calendar-clock
+                    color: "{{ 'red' if states('select.homebase_arming_mode') in ['away','custom2'] else 'green' }}"
+                    tap_action: { action: none }
+                    visibility: [{ condition: state, entity: input_select.homebase_mode_affiche, state: schedule }]
+                  - <<: *bouton_cam
+                    primary: Programme
+                    icon: mdi:calendar-clock
+                    color: disabled
+                    tap_action: { action: perform-action, perform_action: select.select_option, target: { entity_id: select.homebase_arming_mode }, data: { option: schedule } }
+                    visibility: [{ condition: state, entity: input_select.homebase_mode_affiche, state_not: schedule }]
+                  - <<: *bouton_cam
+                    primary: Désarmé ✓
+                    icon: mdi:shield-off
+                    color: green
+                    tap_action: { action: none }
+                    visibility: [{ condition: state, entity: input_select.homebase_mode_affiche, state: disarmed }]
+                  - <<: *bouton_cam
+                    primary: Désarmé
+                    icon: mdi:shield-off
+                    color: disabled
+                    tap_action:
+                      action: perform-action
+                      perform_action: select.select_option
+                      target: { entity_id: select.homebase_arming_mode }
+                      data: { option: disarmed }
+                      confirmation: { text: "Désarmer les caméras ? Elles ne surveilleront plus rien." }
+                    visibility: [{ condition: state, entity: input_select.homebase_mode_affiche, state_not: disarmed }]
+              - type: markdown
+                content: |
+                  🔒 <b>ABSENT</b>
+                  - Surveillent + <u>sonnent</u>
+                  - Auto : alarme Absent ou Partiel
+
+                  📅 <b>PROGRAMME</b>
+                  - Programme réglé dans l'appli Eufy
+                  - Auto : alarme désarmée
+
+                  🔓 <b>DÉSARMÉ</b>
+                  - Rien ne surveille
+
+      # ───────────── Bloc 3 : Capteurs, une pièce par sous-titre ─────────────
+      - type: grid
+        background: true
+        cards:
+          - { type: heading, heading: Capteurs, icon: mdi:home-search, heading_style: title }
+
+          # Pièce sans volet, demi-largeur / room without shutter, half width
+          - type: vertical-stack
+            grid_options: { columns: 6 }
+            cards:
+              - { type: heading, heading: Entrée, icon: mdi:door }
+              - <<: *porte
+                entity: binary_sensor.porte_entree_contact
+                primary: Porte d'entrée
+          - type: vertical-stack
+            grid_options: { columns: 6 }
+            cards:
+              - { type: heading, heading: Garage, icon: mdi:garage }
+              - <<: *porte
+                entity: binary_sensor.porte_garage_contact
+                primary: Porte vers garage
+
+          # Pièce avec volets : ouverture à gauche, son volet à droite
+          # Room with shutters: opening on the left, its shutter on the right
+          - type: vertical-stack
+            grid_options: { columns: 12 }
+            cards:
+              - { type: heading, heading: Salon, icon: mdi:sofa }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - <<: *fenetre
+                    entity: binary_sensor.fenetre_salon_contact
+                    primary: Fenêtre
+                  - <<: *volet
+                    entity: cover.volet_salon
+                  - <<: *porte
+                    entity: binary_sensor.baie_vitree_salon_contact
+                    primary: Baie vitrée
+                    icon: "{{ 'mdi:door-sliding-open' if is_state(entity,'on') else 'mdi:door-sliding' }}"
+                  - <<: *volet
+                    entity: cover.volet_baie_vitree_salon
+          - type: vertical-stack
+            grid_options: { columns: 12 }
+            cards:
+              - { type: heading, heading: Cuisine, icon: mdi:silverware-fork-knife }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - <<: *porte
+                    entity: binary_sensor.porte_fenetre_cuisine_contact
+                    primary: Porte-fenêtre
+                  - <<: *volet
+                    entity: cover.volet_cuisine
+          - type: vertical-stack
+            grid_options: { columns: 12 }
+            cards:
+              - { type: heading, heading: Chambre 1, icon: mdi:bed }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - <<: *fenetre
+                    entity: binary_sensor.fenetre_chambre_1_contact
+                    primary: Fenêtre
+                  - <<: *volet
+                    entity: cover.volet_chambre_1
+          - type: vertical-stack
+            grid_options: { columns: 12 }
+            cards:
+              - { type: heading, heading: Chambre 2, icon: mdi:bed }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - <<: *porte
+                    entity: binary_sensor.porte_fenetre_chambre_2_contact
+                    primary: Porte-fenêtre
+                  - <<: *volet
+                    entity: cover.volet_chambre_2
+          - type: vertical-stack
+            grid_options: { columns: 6 }
+            cards:
+              - { type: heading, heading: Bureau, icon: mdi:desk }
+              - <<: *fenetre
+                entity: binary_sensor.fenetre_bureau_contact
+                primary: Fenêtre
+          - type: vertical-stack
+            grid_options: { columns: 6 }
+            cards:
+              - { type: heading, heading: Salle de bain, icon: mdi:shower }
+              - <<: *fenetre
+                entity: binary_sensor.fenetre_salle_de_bain_contact
+                primary: Fenêtre
+
+          - type: vertical-stack
+            grid_options: { columns: 12 }
+            cards:
+              - { type: heading, heading: Mouvements, icon: mdi:motion-sensor }
+              - type: grid
+                columns: 3
+                square: false
+                cards:
+                  - { <<: *mouvement, entity: binary_sensor.presence_salon_occupancy, primary: Salon }
+                  - { <<: *mouvement, entity: binary_sensor.presence_entree_occupancy, primary: Entrée }
+                  - { <<: *mouvement, entity: binary_sensor.presence_couloir_occupancy, primary: Couloir }
+
+          - type: vertical-stack
+            grid_options: { columns: 12 }
+            cards:
+              - { type: heading, heading: Fumée et fuites, icon: mdi:smoke-detector }
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:mushroom-template-card
+                    entity: binary_sensor.fumee_cuisine_smoke
+                    primary: Fumée cuisine
+                    vertical: true
+                    secondary: "{% if is_state(entity,'on') %}ALERTE{% elif is_state(entity,'off') %}OK{% else %}Pas de données{% endif %}"
+                    icon: mdi:smoke-detector-variant
+                    color: "{% if is_state(entity,'on') %}red{% elif is_state(entity,'off') %}green{% else %}disabled{% endif %}"
+                  # Un détecteur de fuite qui n'a jamais rien envoyé reste « unknown » : on affiche OK
+                  # A leak sensor that never reported stays "unknown": show OK, red only when "on"
+                  - type: custom:mushroom-template-card
+                    entity: binary_sensor.fuite_cuisine_water_leak
+                    primary: Fuite cuisine
+                    vertical: true
+                    secondary: "{{ 'ALERTE' if is_state(entity,'on') else 'OK' }}"
+                    icon: "{{ 'mdi:water-alert' if is_state(entity,'on') else 'mdi:water-check' }}"
+                    color: "{{ 'red' if is_state(entity,'on') else 'green' }}"
+
+          # Lien vers le tableau Maintenance natif (piles), avec flèche retour
+          # Link to the built-in Maintenance dashboard (batteries), with a back arrow
+          - type: custom:mushroom-template-card
+            primary: Piles des capteurs
+            secondary: Voir le tableau Maintenance
+            icon: mdi:battery-heart-variant
+            color: green
+            tap_action: { action: navigate, navigation_path: "/maintenance?historyBack=1&backPath=/alarme-maison/alarme" }
+            grid_options: { columns: 12, rows: auto }
+
+      # ───────────── Journal ─────────────
+      - type: grid
+        column_span: 2
+        cards:
+          - { type: heading, heading: Journal (48 h), icon: mdi:history }
+          # Pas de détecteurs de présence ici : ils noient le journal
+          # No motion sensors here: they flood the logbook
+          # Enveloppe custom:journal-fiable : évite le journal vide dans l'appli mobile (voir guide, Dépannage)
+          # custom:journal-fiable wrapper: avoids the empty logbook in the mobile app (see guide, Troubleshooting)
+          - type: custom:journal-fiable
+            grid_options: { columns: full, rows: 8 }
+            card:
+              type: logbook
+              hours_to_show: 48
+              target:
+                entity_id:
+                    - alarm_control_panel.alarmo
+                    - binary_sensor.porte_entree_contact
+                    - binary_sensor.porte_garage_contact
+                    - binary_sensor.fenetre_salon_contact
+                    - binary_sensor.baie_vitree_salon_contact
+                    - binary_sensor.porte_fenetre_cuisine_contact
+                    - binary_sensor.fenetre_chambre_1_contact
+                    - binary_sensor.porte_fenetre_chambre_2_contact
+                    - binary_sensor.fenetre_bureau_contact
+                    - binary_sensor.fenetre_salle_de_bain_contact
+
+  # Sous-vue : ce qui est ouvert et depuis quand / subview: what is open and since when
+  - title: Ouvertures
+    path: ouvertures
+    subview: true
+    back_path: /alarme-maison/alarme
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - { type: heading, heading: Portes et fenêtres ouvertes, icon: mdi:window-open-variant }
+          - type: markdown
+            text_only: true
+            content: >-
+              {% if states.binary_sensor | selectattr('entity_id','search','_contact$')
+              | selectattr('state','eq','on') | list | count == 0 %}## ✅ Toutes les portes et fenêtres sont fermées{% endif %}
+          # Une carte par ouverture, visible seulement quand elle est ouverte (répéter pour chaque capteur)
+          # One card per opening, only visible while open (repeat for each sensor)
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.porte_entree_contact
+            icon_color: red
+            secondary_info: last-changed
+            fill_container: true
+            grid_options: { columns: 12 }
+            visibility: [{ condition: state, entity: binary_sensor.porte_entree_contact, state: "on" }]
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.fenetre_salon_contact
+            icon_color: orange
+            secondary_info: last-changed
+            fill_container: true
+            grid_options: { columns: 12 }
+            visibility: [{ condition: state, entity: binary_sensor.fenetre_salon_contact, state: "on" }]

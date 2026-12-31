@@ -1,0 +1,16 @@
+# Thème « alarme » : mêmes couleurs partout (armé = rouge, désarmé = vert, activation = orange)
+# "alarme" theme: same colours everywhere (armed = red, disarmed = green, arming = orange)
+# FR : copiez dans /config/themes/ (avec `frontend: themes: !include_dir_merge_named themes` dans
+#      configuration.yaml), puis action « frontend.reload_themes ». Posez `theme: alarme` sur la vue.
+# EN : copy into /config/themes/ (with `frontend: themes: !include_dir_merge_named themes` in
+#      configuration.yaml), then run "frontend.reload_themes". Set `theme: alarme` on the view.
+alarme:
+  state-alarm_control_panel-disarmed-color: "#22c55e"
+  state-alarm_control_panel-armed_away-color: "#ef4444"
+  state-alarm_control_panel-armed_home-color: "#ef4444"
+  state-alarm_control_panel-armed_night-color: "#ef4444"
+  state-alarm_control_panel-armed_vacation-color: "#ef4444"
+  state-alarm_control_panel-armed_custom_bypass-color: "#ef4444"
+  state-alarm_control_panel-arming-color: "#f59e0b"
+  state-alarm_control_panel-pending-color: "#ef4444"
+  state-alarm_control_panel-triggered-color: "#b91c1c"

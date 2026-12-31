@@ -1,0 +1,193 @@
+# Installation guide
+
+[🇫🇷 Français](guide.fr.md) · 🇬🇧 English
+
+This guide walks through a complete alarm setup on Home Assistant with Alarmo, in order. The goal is that anyone, from a child to a grandparent, can use it without a manual. The examples use a fictional house: hallway, living room (window + sliding door), kitchen, 2 bedrooms, office, bathroom, garage.
+
+## Glossary (French names used in the files)
+
+| French | English | French | English |
+|---|---|---|---|
+| Absent | Away | porte | door |
+| Partiel | Home (partial) | porte-fenêtre | French window |
+| Nuit | Night | baie vitrée | sliding glass door |
+| Désarmé | Disarmed | fenêtre | window |
+| volet | roller shutter | entrée | hallway / front door |
+| salon | living room | cuisine | kitchen |
+| chambre | bedroom | bureau | office |
+| salle de bain | bathroom | présence / mouvement | motion |
+| fumée / fuite | smoke / leak | sirène | siren |
+| Programme | Schedule (Eufy) | Facteur | Delivery (mail carrier) |
+| ouvert(e) / fermé(e) | open / closed | Hors ligne | Offline |
+
+Card option names are French (`entite`, `exclure`…), but English aliases are accepted (`entity`, `exclude`, `open_link`, `show_cameras`, `cameras_display`, `cameras_real`, `title`, `door_pattern`, `lang`). Translate the labels in the YAML (`primary: Fenêtre` → `primary: Window`, etc.) as you like.
+
+## 1. Example hardware
+
+| Role | Example | Note |
+|---|---|---|
+| Openings | Zigbee door/window contacts (Aqara, Sonoff…) | `binary_sensor.*_contact` |
+| Motion | 3 Zigbee presence sensors | `binary_sensor.presence_*_occupancy` |
+| Shutters | Zigbee roller-shutter modules | `cover.volet_*` |
+| Indoor sirens | Zigbee sirens | `siren.*` |
+| Outdoor siren | Tuya solar siren with radar | `select.*_alarm_mode` (arm/disarm), no "sound" command |
+| Cameras | Eufy SoloCam + HomeBase | `camera.*`, `select.homebase_arming_mode` |
+| Announcements | Soundbar (DLNA or Cast) | `media_player.barre_de_son` |
+
+Tip: with Zigbee2MQTT, turn on **availability** (Settings > Availability). A battery sensor that stops answering then becomes "unavailable" and the dashboard shows "Offline" instead of a false "Closed".
+
+## 2. Alarmo
+
+1. Install Alarmo from HACS, then add the integration.
+2. **Area**: one area "House" is enough. The entity is `alarm_control_panel.<name>`; the examples use `alarm_control_panel.alarmo`.
+3. **Modes** enabled: Away, Home, Night.
+   - Exit delay: 60 s in all 3 modes.
+   - Entry delay: 60 s.
+   - Siren duration: 180 s.
+4. **Sensors**:
+
+| Sensor | Alarmo type | Modes | Entry delay |
+|---|---|---|---|
+| Front door, garage door | Door | Away, Home, Night | Yes |
+| Windows, French windows, sliding doors | Window | Away, Home, Night | No (immediate) |
+| Motion sensors | Motion | Away, Home | No, except the hallway one |
+
+   - The **hallway motion sensor** sees the person leaving. Tick "Allow open while arming" (`allow_open`) and give it the exit and entry delays like the front door, otherwise arming is refused.
+   - A **garden shed door** too far from the mesh can be disabled without deleting it (no modes).
+   - The outdoor sirens' radars are **not** Alarmo sensors: they see animals.
+5. **User**: create a user with a code, required **only to disarm**. Arming is one tap.
+
+## 3. Custom cards
+
+1. Copy `www/alarme-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` and `www/journal-fiable.js` to `/config/www/` (File editor add-on or Samba).
+2. Settings > Dashboards > ⋮ > Resources > Add:
+   - `/local/alarme-moderne.js` (JavaScript module)
+   - `/local/gros-bouton.js` (JavaScript module)
+   - `/local/carte-si-url.js` (JavaScript module)
+   - `/local/journal-fiable.js` (JavaScript module)
+3. Reload the page (clear the browser cache if needed).
+
+### Card reference
+
+**`custom:alarme-etat`** (status banner)
+
+| Option (alias) | Default | Purpose |
+|---|---|---|
+| `entite` (`entity`) | `alarm_control_panel.alarmo` | Alarmo panel |
+| `exclure` (`exclude`) | `[]` | `*_contact` sensors to ignore (e.g. a faulty one) |
+| `lien_ouvertures` (`open_link`) | none | Page opened by "Details ›" |
+| `afficher_cameras` (`show_cameras`) | `true` | Camera tile in the banner (hidden if the entities do not exist) |
+| `cameras_affiche` (`cameras_display`) | `input_select.homebase_mode_affiche` | Displayed camera mode |
+| `cameras_reel` (`cameras_real`) | `select.homebase_arming_mode` | Real HomeBase mode |
+| `motif_portes` (`door_pattern`) | `porte\|door\|baie_vitree\|sliding` | Sensors whose id matches are doors (red), the others windows (orange) |
+| `langue` (`lang`) | user language | `fr` or `en` |
+
+The card lists every open `binary_sensor.*_contact`. If your sensors use another suffix, rename them or adapt `_ouvertures()` in the file.
+
+**`custom:alarme-cameras`** (camera-mode banner): same `cameras_affiche`, `cameras_reel`, `langue` options.
+
+**`custom:alarme-modes`** (4 big buttons): `entite`, `langue`. The keypad appears when Alarmo needs a code to disarm.
+
+**`custom:alarme-rappel`** (mode reminder): `entite`, `titre`, `modes` (list). Each mode: `etat` (`armed_away`, `armed_home`, `armed_night`, `disarmed`), `nom` (name), `icone`, `couleur` (colour), `puces` (small tags on the right), `lignes` (lines: `icone` + `texte`, simple HTML allowed: `<b>`, and `<u>` which shows in the mode colour).
+
+**`custom:gros-bouton`** (big button): `nom` (title), `sous_titre` (subtitle), `icone`, `couleur`, `action` (e.g. `cover.close_cover`), `cible` (target), `donnees` (data), `confirmation`, `message_ok`.
+
+**`custom:carte-si-url`** (show if URL): `parametre`, `valeur`, `card`. Shows the card only when the address contains `?parametre=valeur`. Example: a "Back to control centre" chip, visible only when you came from there.
+
+**`custom:rangee-cartes`** (card row): `cards`. Several cards on one line inside one frame.
+
+**`custom:journal-fiable`** (reliable logbook): `card` (a `logbook` card). Wraps the Logbook so it does not stay empty in the mobile app (see Troubleshooting). Put `grid_options` on the wrapper, not on the logbook card.
+
+## 4. Helpers
+
+Create them in Settings > Devices & services > Helpers, with the names from `config/helpers.yaml`:
+
+- `input_select.homebase_mode_affiche`: options `away`, `schedule`, `custom1`, `custom2`, `disarmed`
+- `input_text.alarme_mode_refuse`
+- `timer.alarme_forcage_armement_possible`: 2 min
+- `timer.sirenes_exterieures_armees_personne_vue`: 3 min
+
+## 5. Automations
+
+In `config/automations.yaml`:
+
+| # | Automation | What it does |
+|---|---|---|
+| 1 | Close shutters | Away or Night → every shutter closes |
+| 2 | Indoor sirens | Alarm triggered → sirens on, then off |
+| 3 | Force on 2nd try | Home refused → asking again within 2 min arms anyway and closes the affected shutters |
+| 4 | Notifications | Trigger (critical alert) and refused arming, saying what is open |
+| 5 | Voice announcements | "You have 60 seconds to leave", etc.; at Night: "do not open any door or window" (French texts, translate them) |
+| 6 | End Night mode in the morning | Disarms at 7:00, when a shutter starts opening, or on motion between 6:00 and 7:00, silently |
+| 7 | Outdoor siren | Armed only during an alarm, or for 3 min after a camera saw a person in Away |
+| 8 | HomeBase follows the alarm | Away/Home → away, Night → custom2, Disarmed → schedule |
+| 9 | Displayed camera mode | Keeps "Schedule" displayed when the HomeBase changes by itself |
+
+Adapt in each block: entity_ids, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, the `tts.*` voice.
+
+The disarm code (#6) comes from `secrets.yaml`: copy `config/secrets.example.yaml` to `/config/secrets.yaml` with your code. `!secret` only works in YAML files; if you create the automation in the visual editor you will have to type the code there, and never publish that automation.
+
+## 6. Eufy cameras
+
+1. Install a **Eufy bridge**: here the [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) add-on (add its add-on repository) and the [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk) HACS integration, discovered automatically; or [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Entity names may differ with the bridge. Use a **secondary Eufy account** invited by the main one (with admin rights), dedicated to the bridge.
+2. H.265 cameras (e.g. SoloCam S340): if the live view stays black in the browser, enable H.264 transcoding in the bridge options (uses CPU while watching).
+3. In the Eufy app:
+   - create a custom mode **Delivery** (garage + front door only): it becomes `custom1`;
+   - create a custom mode **Night** (watch, record, notify, no siren): it becomes `custom2` (check the order on your system);
+   - set the **Schedule** (e.g. Home by day, Night at night);
+   - set the Away mode leave/arrive delays (e.g. 3 min and 1 min).
+4. While on Schedule, the integration reports `home`, `away` or `custom2` instead of "schedule": that is why the dashboard reads `input_select.homebase_mode_affiche` (automation 9) rather than the select itself.
+
+No Eufy cameras? Any camera Home Assistant supports will do (Reolink, Tapo, ONVIF/RTSP, Frigate, Zigbee/Matter…). Keep the thumbnails with your `camera.*` entities, use your system's "person" sensor in automation 7, delete or adapt automations 8 and 9, and set `afficher_cameras: false` if you have no camera mode to show.
+
+## 7. Dashboards
+
+1. Settings > Dashboards > Add dashboard > "New dashboard from scratch". Name it e.g. "Alarme", URL `alarme-maison`.
+2. Open it, ⋮ > Edit, then ⋮ > Raw configuration editor, paste `dashboards/alarme.yaml`, save.
+3. Same for `volets.yaml` and `centre-de-controle.yaml` (URL `centre-de-controle`).
+4. Optional: theme `themes/alarme.yaml` so built-in alarm controls use the same colours.
+5. To make it the start page: in Settings > Dashboards, open the dashboard settings and pick the option that makes it the default (depending on your HA version this applies to the device, the account, or everyone). Each user's profile can also choose their start dashboard.
+
+### Control centre
+
+It is a `picture-elements` card: a floor-plan image with dots placed in percentages. For each sensor, 3 `conditional` elements (closed green, open red, grey "?" when offline). The plan can be an SVG drawn by hand (Inkscape) or generated by a script, in `/config/www/` or as a data URI. A fictional example is in `plans/plan-exemple.svg`.
+
+Do not publish your real floor plan with the camera positions.
+
+## 8. Lessons learned
+
+- **Big and few things**: no warning banners, no sirens or automations on the everyday dashboard; keep those for an admin dashboard. One room per heading, never grouped rooms.
+- **The logbook** drowns under motion sensors: keep only the alarm and the openings.
+- **A leak sensor** that never reported stays "unknown": show OK, and red only when "on".
+- **Zigbee shutters**: a shutter stopped halfway down reports "open". To detect someone getting up, listen for "opening".
+- **Announcements over Google Cast**: some soundbars cut the last word and stop the music; DLNA works better.
+- **Solar radar sirens**: once armed they sound on their own radar. Arm them only when needed (automation 7). They beep at every mode change: avoid them at Night.
+- **Forcing**: Home mode only. In Away and Night everything must be closed.
+
+## 9. Troubleshooting
+
+### The 48 h logbook is empty in the mobile app
+
+**Symptom**: in the Home Assistant phone app, the Logbook card of the Alarm dashboard often shows up empty. You have to pull down to refresh before the events appear.
+
+**Probable cause**: HA's Logbook card is *virtualised*: only the rows on screen are drawn. At the bottom of the dashboard it is off screen when the page loads. In the mobile app, after going to the background or scrolling, the list sometimes never redraws: the data is loaded but no row is shown. Less often, after a long sleep, the logbook subscription comes back without data.
+
+**Fix**: the `custom:journal-fiable` card (`www/journal-fiable.js`, add it to the resources) wraps the Logbook card. When it scrolls into view, when the app returns to the foreground, or when the connection comes back, it checks:
+- no data: it rebuilds the card (at most once every 20 s);
+- data but no row drawn: it rebuilds the list.
+
+```yaml
+- type: custom:journal-fiable
+  grid_options: { columns: full, rows: 8 }
+  card:
+    type: logbook
+    hours_to_show: 48
+    target:
+      entity_id: [alarm_control_panel.alarmo, binary_sensor.porte_entree_contact]
+```
+
+This card relies on internal parts of the HA frontend. If a future release changes them, it simply behaves like a plain Logbook card.
+
+## 10. Before publishing your own changes
+
+Check that none of these remain in your files or screenshots: first names in room names, address or domain name (DuckDNS…), IP addresses, alarm codes, camera serial numbers, Eufy credentials, access tokens, camera pictures, licence plates, the real floor plan of the house.

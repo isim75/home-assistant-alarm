@@ -1,0 +1,32 @@
+# Helpers utilisés par les automatisations / helpers used by the automations
+# FR : à créer dans Paramètres > Appareils et services > Entrées (mêmes noms), ou à coller
+#      dans configuration.yaml si vous préférez le YAML.
+# EN : create them in Settings > Devices & services > Helpers (same names), or paste into
+#      configuration.yaml if you prefer YAML.
+
+input_select:
+  # Mode des caméras tel qu'affiché sur le tableau (la HomeBase remplace « schedule » par
+  # home/away pendant le Programme : ce helper garde « Programme » affiché).
+  # Camera mode as displayed (the HomeBase reports home/away while on Schedule:
+  # this helper keeps "Schedule" shown).
+  homebase_mode_affiche:
+    name: Mode caméras affiché
+    options: [away, schedule, custom1, custom2, disarmed]
+    icon: mdi:cctv
+
+input_text:
+  # Mode refusé au 1er essai (forçage au 2e essai) / mode refused on first try
+  alarme_mode_refuse:
+    name: Alarme – mode refusé
+    max: 32
+
+timer:
+  # Fenêtre de 2 min pour forcer l'armement / 2-minute window to force arming
+  alarme_forcage_armement_possible:
+    name: Alarme – forçage possible
+    duration: "00:02:00"
+  # Sirènes extérieures armées 3 min après qu'une caméra a vu une PERSONNE
+  # Outdoor sirens armed for 3 min after a camera saw a PERSON
+  sirenes_exterieures_armees_personne_vue:
+    name: Sirènes extérieures armées (personne vue)
+    duration: "00:03:00"

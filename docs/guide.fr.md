@@ -1,0 +1,175 @@
+# Guide d'installation
+
+🇫🇷 Français · [🇬🇧 English](guide.en.md)
+
+Ce guide reprend, dans l'ordre, la mise en place d'une alarme complète sur Home Assistant avec Alarmo. Le but est que n'importe qui, enfant comme grand-parent, puisse s'en servir sans mode d'emploi. Les exemples utilisent une maison fictive : entrée, salon (fenêtre + baie vitrée), cuisine, 2 chambres, bureau, salle de bain, garage.
+
+## 1. Le matériel de l'exemple
+
+| Rôle | Exemple | Remarque |
+|---|---|---|
+| Ouvertures | Capteurs Zigbee porte/fenêtre (Aqara, Sonoff…) | `binary_sensor.*_contact` |
+| Mouvements | 3 détecteurs de présence Zigbee | `binary_sensor.presence_*_occupancy` |
+| Volets | Modules Zigbee pour volets roulants | `cover.volet_*` |
+| Sirènes intérieures | Sirènes Zigbee | `siren.*` |
+| Sirène extérieure | Sirène solaire Tuya avec radar | `select.*_alarm_mode` (arm/disarm), pas de commande « sonner » |
+| Caméras | Eufy SoloCam + HomeBase | `camera.*`, `select.homebase_arming_mode` |
+| Annonces | Barre de son (DLNA ou Cast) | `media_player.barre_de_son` |
+
+Astuce : avec Zigbee2MQTT, activez la **disponibilité** (Paramètres > Disponibilité). Un capteur à pile qui ne répond plus passe alors en « indisponible », et le tableau affiche « Hors ligne » au lieu d'un faux « Fermé ».
+
+## 2. Alarmo
+
+1. Installez Alarmo depuis HACS, puis ajoutez l'intégration.
+2. **Zone** : une seule zone « Maison » suffit. L'entité s'appelle `alarm_control_panel.<nom>` ; les exemples utilisent `alarm_control_panel.alarmo`.
+3. **Modes** activés : Absent, Partiel (« à la maison »), Nuit.
+   - Délai de sortie : 60 s dans les 3 modes.
+   - Délai d'entrée : 60 s.
+   - Durée de la sirène : 180 s.
+4. **Capteurs** :
+
+| Capteur | Type Alarmo | Modes | Délai d'entrée |
+|---|---|---|---|
+| Porte d'entrée, porte du garage | Porte | Absent, Partiel, Nuit | Oui |
+| Fenêtres, portes-fenêtres, baies | Fenêtre | Absent, Partiel, Nuit | Non (immédiat) |
+| Détecteurs de présence | Mouvement | Absent, Partiel | Non, sauf celui de l'entrée |
+
+   - Le **détecteur de l'entrée** voit la personne qui sort. Cochez « Autoriser ouvert à l'armement » (`allow_open`) et donnez-lui les délais de sortie et d'entrée, comme la porte. Sinon l'armement est refusé.
+   - Une **porte d'abri de jardin** trop loin du réseau peut être désactivée sans être supprimée (modes vides).
+   - Les radars des sirènes extérieures **ne sont pas** des capteurs Alarmo : ils voient les animaux.
+5. **Utilisateur** : créez un utilisateur avec un code, exigé **seulement pour désarmer**. Armer se fait d'un appui.
+
+## 3. Les cartes personnalisées
+
+1. Copiez `www/alarme-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` et `www/journal-fiable.js` dans `/config/www/` (avec l'add-on File editor ou Samba).
+2. Paramètres > Tableaux de bord > ⋮ > Ressources > Ajouter :
+   - `/local/alarme-moderne.js` (module JavaScript)
+   - `/local/gros-bouton.js` (module JavaScript)
+   - `/local/carte-si-url.js` (module JavaScript)
+   - `/local/journal-fiable.js` (module JavaScript)
+3. Rechargez la page (vider le cache du navigateur si besoin).
+
+### Référence des cartes
+
+**`custom:alarme-etat`**
+
+| Option | Défaut | Rôle |
+|---|---|---|
+| `entite` | `alarm_control_panel.alarmo` | Panneau Alarmo |
+| `exclure` | `[]` | Capteurs `*_contact` à ignorer (ex. un capteur défectueux) |
+| `lien_ouvertures` | aucun | Page ouverte par « Détail › » |
+| `afficher_cameras` | `true` | Pastille caméras dans le bandeau (masquée si les entités n'existent pas) |
+| `cameras_affiche` | `input_select.homebase_mode_affiche` | Mode des caméras affiché |
+| `cameras_reel` | `select.homebase_arming_mode` | Mode réel de la HomeBase |
+| `motif_portes` | `porte\|door\|baie_vitree\|sliding` | Les capteurs dont l'id correspond sont des portes (rouge), les autres des fenêtres (orange) |
+| `langue` | langue de l'utilisateur | `fr` ou `en` |
+
+La carte liste tous les `binary_sensor.*_contact` ouverts. Si vos capteurs ont un autre suffixe, renommez-les ou adaptez `_ouvertures()` dans le fichier.
+
+**`custom:alarme-cameras`** : mêmes options `cameras_affiche`, `cameras_reel`, `langue`.
+
+**`custom:alarme-modes`** : `entite`, `langue`. Le pavé numérique s'affiche si Alarmo demande un code pour désarmer.
+
+**`custom:alarme-rappel`** : `entite`, `titre`, `modes` (liste). Chaque mode : `etat` (`armed_away`, `armed_home`, `armed_night`, `disarmed`), `nom`, `icone`, `couleur`, `puces` (petites étiquettes à droite), `lignes` (`icone` + `texte`, HTML simple autorisé : `<b>`, `<u>` qui s'affiche en couleur).
+
+**`custom:gros-bouton`** : `nom`, `sous_titre`, `icone`, `couleur`, `action` (ex. `cover.close_cover`), `cible`, `donnees`, `confirmation`, `message_ok`.
+
+**`custom:carte-si-url`** : `parametre`, `valeur`, `card`. N'affiche la carte que si l'adresse contient `?parametre=valeur`. Exemple : un bouton « Retour au Centre de contrôle » visible seulement quand on vient de là.
+
+**`custom:rangee-cartes`** : `cards`. Plusieurs cartes sur une ligne dans un seul cadre.
+
+**`custom:journal-fiable`** : `card` (une carte `logbook`). Enveloppe le Journal pour qu'il ne reste pas vide dans l'appli mobile (voir Dépannage). Mettez `grid_options` sur l'enveloppe, pas sur la carte logbook.
+
+## 4. Les entrées (helpers)
+
+Créez dans Paramètres > Appareils et services > Entrées, avec les mêmes noms que `config/helpers.yaml` :
+
+- `input_select.homebase_mode_affiche` : options `away`, `schedule`, `custom1`, `custom2`, `disarmed`
+- `input_text.alarme_mode_refuse`
+- `timer.alarme_forcage_armement_possible` : 2 min
+- `timer.sirenes_exterieures_armees_personne_vue` : 3 min
+
+## 5. Les automatisations
+
+Dans `config/automations.yaml` :
+
+| N° | Automatisation | Ce qu'elle fait |
+|---|---|---|
+| 1 | Fermer les volets | Absent ou Nuit → tous les volets se ferment |
+| 2 | Sirènes intérieures | Alarme déclenchée → sirènes allumées, puis éteintes |
+| 3 | Forçage au 2e essai | Partiel refusé → redemander dans les 2 min arme quand même et ferme les volets concernés |
+| 4 | Notifications | Déclenchement (alerte critique) et armement refusé, avec ce qui est ouvert |
+| 5 | Annonces vocales | « Vous avez 60 secondes pour sortir », etc. ; en Nuit : « n'ouvrez plus de porte ni de fenêtre » |
+| 6 | Fin du mode Nuit le matin | Désarme à 7 h, à l'ouverture d'un volet, ou sur un mouvement entre 6 h et 7 h, sans annonce |
+| 7 | Sirène extérieure | Armée seulement pendant une alarme, ou 3 min après qu'une caméra a vu une personne en Absent |
+| 8 | HomeBase selon l'alarme | Absent/Partiel → away, Nuit → custom2, Désarmé → schedule |
+| 9 | Mode caméras affiché | Garde « Programme » affiché quand la HomeBase change d'elle-même |
+
+À adapter dans chaque bloc : les entity_id, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, la voix `tts.*`.
+
+Le code de désarmement (n° 6) vient de `secrets.yaml` : copiez `config/secrets.example.yaml` dans `/config/secrets.yaml` avec votre code. `!secret` ne marche que dans les fichiers YAML ; si vous créez l'automatisation dans l'éditeur visuel, il faudra y écrire le code, et ne jamais publier cette automatisation.
+
+## 6. Les caméras Eufy
+
+1. Installez un **pont Eufy** : ici l'add-on [eufy-sdk bridge](https://github.com/mega-yfue/ha-eufy-sdk-addon) (dépôt d'add-ons à ajouter) et l'intégration HACS [ha-eufy-sdk](https://github.com/mega-yfue/ha-eufy-sdk), découverte automatiquement ; ou bien [eufy-security-ws](https://github.com/bropat/eufy-security-ws) + [eufy_security](https://github.com/fuatakgun/eufy_security). Les noms d'entités peuvent différer selon le pont. Utilisez un **compte Eufy secondaire** invité par le compte principal (avec les droits admin), réservé au pont.
+2. Caméras en H.265 (SoloCam S340 par exemple) : si le direct reste noir dans le navigateur, activez le transcodage H.264 dans les options du pont (coûte du processeur pendant le visionnage).
+3. Dans l'appli Eufy :
+   - créez un mode personnalisé **Facteur** (seulement garage + porte d'entrée), il devient `custom1` ;
+   - créez un mode personnalisé **Nuit** (surveille, enregistre, notifie, sans sirène), il devient `custom2` (vérifiez l'ordre chez vous) ;
+   - réglez le **Programme** (par exemple À la maison le jour, Nuit la nuit) ;
+   - réglez les délais de départ et d'arrivée du mode Absent (par exemple 3 min et 1 min).
+4. Pendant le Programme, l'intégration remplace « schedule » par `home`, `away` ou `custom2` selon l'heure : c'est pour ça que le tableau lit `input_select.homebase_mode_affiche` (automatisation 9) et non le select directement.
+
+Pas de caméras Eufy ? Toute caméra reconnue par Home Assistant convient (Reolink, Tapo, ONVIF/RTSP, Frigate, Zigbee/Matter…). Gardez les vignettes en changeant les `camera.*`, utilisez le capteur « personne » de votre système dans l'automatisation 7, supprimez ou adaptez les automatisations 8 et 9, et mettez `afficher_cameras: false` si vous n'avez pas de mode de caméras à afficher.
+
+## 7. Les tableaux
+
+1. Paramètres > Tableaux de bord > Ajouter un tableau de bord > « Nouveau tableau de bord à partir de zéro ». Nommez-le par exemple « Alarme », adresse `alarme-maison`.
+2. Ouvrez-le, ⋮ > Modifier, puis ⋮ > Éditeur de configuration brute, collez `dashboards/alarme.yaml`, enregistrez.
+3. Faites de même pour `volets.yaml` et `centre-de-controle.yaml` (adresse `centre-de-controle`).
+4. Facultatif : thème `themes/alarme.yaml` pour que les boutons natifs d'alarme aient les mêmes couleurs.
+5. Pour en faire le tableau d'accueil : dans Paramètres > Tableaux de bord, ouvrez les réglages du tableau et choisissez l'option qui en fait le tableau par défaut (selon la version de HA, ce réglage vaut pour l'appareil, le compte, ou tout le monde). Le profil de chaque utilisateur peut aussi choisir son tableau d'accueil.
+
+### Le Centre de contrôle
+
+C'est une carte `picture-elements` : une image du plan et des pastilles posées en pourcentages. Pour chaque capteur, 3 éléments `conditional` (fermé vert, ouvert rouge, « ? » gris si hors ligne). Le plan peut être un SVG dessiné à la main (Inkscape) ou généré par un script, dans `/config/www/` ou en data URI. Un exemple fictif est dans `plans/plan-exemple.svg`.
+
+Ne publiez pas le plan réel de votre maison avec l'emplacement des caméras.
+
+## 8. Ce que l'expérience a appris
+
+- **Gros et peu de choses** : pas de bandeaux d'avertissement, pas de sirènes ni d'automatisations sur le tableau de tous les jours, réservez-les à un tableau d'administration. Une pièce par sous-titre, jamais de pièces regroupées.
+- **Le journal** se noie sous les détecteurs de présence : ne mettez que l'alarme et les ouvertures.
+- **Un détecteur de fuite** qui n'a jamais rien envoyé reste « inconnu » : affichez OK, et rouge seulement s'il est « on ».
+- **Volets Zigbee** : un volet arrêté en cours de descente passe en « open ». Pour détecter un lever, écoutez « opening ».
+- **Annonces en Google Cast** : certaines barres de son coupent le dernier mot et la musique en cours ; DLNA fonctionne mieux.
+- **Sirènes solaires à radar** : elles sonnent seules sur leur radar quand elles sont armées. Ne les armez que quand il le faut (automatisation 7). Elles bipent à chaque changement de mode : évitez-les en Nuit.
+- **Forçage** : seulement en Partiel. En Absent et en Nuit, tout doit être fermé.
+
+## 9. Dépannage
+
+### Le journal (48 h) est vide dans l'appli mobile
+
+**Symptôme** : dans l'appli Home Assistant du téléphone, la carte Journal du tableau Alarme s'affiche souvent vide. Il faut tirer l'écran vers le bas pour rafraîchir et voir les événements.
+
+**Cause probable** : la carte Journal de HA est *virtualisée* : seules les lignes visibles à l'écran sont dessinées. Placée en bas du tableau, elle est hors écran au chargement. Dans l'appli mobile, après un passage en arrière-plan ou un défilement, la liste ne se redessine parfois plus : les données sont chargées mais aucune ligne n'est affichée. Plus rarement, après une longue mise en veille, l'abonnement au journal revient sans données.
+
+**Correctif** : la carte `custom:journal-fiable` (`www/journal-fiable.js`, à ajouter aux ressources) enveloppe la carte Journal. Quand elle devient visible à l'écran, quand l'appli revient au premier plan, ou quand la connexion revient, elle vérifie :
+- pas de données : elle recrée la carte (au plus une fois toutes les 20 s) ;
+- des données mais aucune ligne dessinée : elle reconstruit la liste.
+
+```yaml
+- type: custom:journal-fiable
+  grid_options: { columns: full, rows: 8 }
+  card:
+    type: logbook
+    hours_to_show: 48
+    target:
+      entity_id: [alarm_control_panel.alarmo, binary_sensor.porte_entree_contact]
+```
+
+Cette carte s'appuie sur des éléments internes de l'interface de HA. Si une future version les change, elle se comporte simplement comme une carte Journal normale.
+
+## 10. Avant de publier vos propres modifications
+
+Vérifiez qu'aucun de ces éléments ne traîne dans vos fichiers ou vos captures : prénoms dans les noms de pièces, adresse ou nom de domaine (DuckDNS…), adresses IP, codes d'alarme, numéros de série des caméras, identifiants Eufy, jetons d'accès, images des caméras, plaques d'immatriculation, plan réel de la maison.

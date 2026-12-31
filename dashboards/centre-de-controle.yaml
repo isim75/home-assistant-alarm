@@ -1,0 +1,74 @@
+# « Centre de contrôle » — plan de la maison avec pastilles d'état (picture-elements)
+# "Control centre" — floor plan with live status dots (picture-elements)
+#
+# FR : le plan est un SVG que vous dessinez (Inkscape, ou un script), mis en data URI ou dans /config/www.
+#      Chaque pastille = 2 cartes « conditional » (fermé vert / ouvert rouge) posées en % sur le plan.
+#      Le plan d'exemple plans/plan-exemple.svg est fictif.
+# EN : the plan is an SVG you draw yourself (Inkscape or a script), as a data URI or in /config/www.
+#      Each dot = 2 "conditional" elements (closed green / open red) positioned in % on the plan.
+#      The sample plans/plan-exemple.svg is fictional.
+# Prérequis / requirements: Mushroom, www/carte-si-url.js (rangee-cartes)
+
+views:
+  - title: Centre de contrôle
+    path: plan
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          # En-tête : état + bouton vers le tableau Alarme sur la même ligne
+          # Header: status + button to the Alarm dashboard on the same line
+          - type: custom:rangee-cartes
+            cards:
+              - type: markdown
+                text_only: true
+                content: >-
+                  **Alarme :** {{ {'disarmed':'Désarmée 🟢','armed_away':'Absent 🔴','armed_home':'Partiel 🔴',
+                  'armed_night':'Nuit 🔴','arming':'Activation 🟠','pending':'Entrée détectée 🔴',
+                  'triggered':'DÉCLENCHÉE 🔴'}.get(states('alarm_control_panel.alarmo'), states('alarm_control_panel.alarmo')) }}
+              - type: custom:mushroom-chips-card
+                chips:
+                  - type: template
+                    content: Ouvrir le tableau Alarme
+                    icon: mdi:shield-home
+                    icon_color: blue
+                    tap_action: { action: navigate, navigation_path: "/alarme-maison/alarme?depuis=centre" }
+
+          - type: picture-elements
+            image: /local/plan-exemple.svg     # copiez plans/plan-exemple.svg dans /config/www/
+            elements:
+              # Porte d'entrée : verte fermée, rouge ouverte, « ? » grise si hors ligne
+              # Front door: green closed, red open, grey "?" when unavailable
+              - type: conditional
+                conditions: [{ entity: binary_sensor.porte_entree_contact, state: "off" }]
+                elements:
+                  - type: icon
+                    icon: mdi:door-closed
+                    entity: binary_sensor.porte_entree_contact
+                    tap_action: { action: more-info }
+                    style: { left: 50%, top: 90%, color: "#2e7d32", background: white, border: "2px solid #2e7d32", border-radius: 50%, padding: 4px }
+              - type: conditional
+                conditions: [{ entity: binary_sensor.porte_entree_contact, state: "on" }]
+                elements:
+                  - type: icon
+                    icon: mdi:door-open
+                    entity: binary_sensor.porte_entree_contact
+                    tap_action: { action: more-info }
+                    style: { left: 50%, top: 90%, color: white, background: "#c62828", border-radius: 50%, padding: 4px }
+              - type: conditional
+                conditions: [{ entity: binary_sensor.porte_entree_contact, state_not: "on" }, { entity: binary_sensor.porte_entree_contact, state_not: "off" }]
+                elements:
+                  - type: icon
+                    icon: mdi:help
+                    entity: binary_sensor.porte_entree_contact
+                    tap_action: { action: more-info }
+                    style: { left: 50%, top: 90%, color: "#9e9e9e", background: white, border-radius: 50%, padding: 4px }
+              # Détecteur de présence : violet plein si mouvement / motion: solid purple when detected
+              - type: conditional
+                conditions: [{ entity: binary_sensor.presence_salon_occupancy, state: "on" }]
+                elements:
+                  - type: icon
+                    icon: mdi:motion-sensor
+                    entity: binary_sensor.presence_salon_occupancy
+                    tap_action: { action: more-info }
+                    style: { left: 30%, top: 40%, color: white, background: "#7b1fa2", border-radius: 50%, padding: 4px }
