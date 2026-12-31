@@ -20,6 +20,9 @@ Il s'adresse à ceux qui veulent protéger leur maison sans abonnement à une so
 | **Détecteurs de présence (mouvement)** | Dans les pièces de passage (entrée, couloir, salon) : ils attrapent quelqu'un qui serait entré sans ouvrir une porte surveillée | 2 ou 3 |
 | **Sirènes** | Sans bruit, une alarme ne fait pas fuir. Au moins une sirène intérieure, idéalement une extérieure | 1 à 3 |
 | **Caméras extérieures** | Voir ce qui se passe, détecter une *personne* (pas un chat), enregistrer. Elles suivent le mode de l'alarme | 2 à 4 |
+| **Enceinte connectée** | L'alarme parle : « Vous avez 60 secondes pour sortir », « Désarmez l'alarme », « Alarme déclenchée », « Alarme désactivée ». On sait où en est l'alarme sans regarder un écran. Google Cast, AirPlay (HomePod), Sonos, Alexa, DLNA… | 1 ou plus |
+
+**Le strict minimum** : la box, la clé Zigbee, des détecteurs d'ouverture et une sirène. C'est déjà une vraie alarme. Le reste s'ajoute quand vous voulez.
 
 Pourquoi **Zigbee** : les capteurs tiennent 1 à 2 ans sur une pile bouton, fonctionnent même si Internet est coupé, coûtent peu, et les appareils branchés sur le secteur (modules de volets, prises) renforcent le réseau. Préférez des capteurs Zigbee à des capteurs Wi-Fi sur pile, qui se vident vite et dépendent souvent d'un cloud.
 
@@ -29,7 +32,9 @@ Pourquoi **Zigbee** : les capteurs tiennent 1 à 2 ans sur une pile bouton, fonc
 |---|---|
 | **Modules de volets roulants** | Les volets se ferment tout seuls quand on part ou la nuit, et un tableau Volets les pilote tous |
 | **Détecteurs de fumée et de fuite d'eau** | Alerte sur le téléphone, 24 h/24 |
-| **Enceinte ou barre de son** | Annonces vocales : « Vous avez 60 secondes pour sortir », « Alarme désactivée » |
+| **Clavier Zigbee avec lecteur de badges RFID** | Armer d'un appui à l'entrée, désarmer avec un code ou un badge, bouton SOS, voyants et bips du délai d'entrée |
+| **Serrure connectée** | Se verrouille toute seule en Absent, alerte si elle reste ouverte ou se bloque |
+| **Portail et porte de garage motorisés** | Pilotés depuis Home Assistant, fermés automatiquement en Absent, surveillés par l'alarme |
 
 Le [guide](docs/guide.fr.md#1-le-matériel-à-acheter) détaille quoi choisir.
 
@@ -38,8 +43,9 @@ Le [guide](docs/guide.fr.md#1-le-matériel-à-acheter) détaille quoi choisir.
 1. **Installer le matériel** : clé Zigbee, puis appairer les capteurs pièce par pièce ([guide, section 1](docs/guide.fr.md#1-le-matériel-à-acheter)).
 2. **Configurer l'alarme avec Alarmo** : modes Absent, Partiel, Nuit, délais d'entrée et de sortie, code pour désarmer ([section 2](docs/guide.fr.md#2-alarmo)).
 3. **Installer le tableau de bord** : cartes personnalisées et tableaux d'exemple ([sections 3 et 7](docs/guide.fr.md#3-les-cartes-personnalisées)).
-4. **Ajouter les automatismes** : sirènes, notifications, annonces, volets ([section 5](docs/guide.fr.md#5-les-automatisations)).
+4. **Ajouter les automatismes** : sirènes, notifications, annonces vocales sur l'enceinte, volets ([section 5](docs/guide.fr.md#5-les-automatisations)).
 5. **Brancher les caméras** ([section 6](docs/guide.fr.md#6-les-caméras)).
+6. *Si vous voulez* : **clavier à badges, serrure, portail, porte de garage** ([section 8](docs/guide.fr.md#8-matériel-avancé)).
 
 ## Ce que fait l'ensemble
 
@@ -52,8 +58,10 @@ Le [guide](docs/guide.fr.md#1-le-matériel-à-acheter) détaille quoi choisir.
 | **Notifications** | Alerte critique sur le téléphone, armement refusé avec ce qui est ouvert ; un appui ouvre le tableau des alertes | Appli Home Assistant |
 | **Caméras extérieures** | Suivent l'alarme, détectent les personnes | Eufy + HomeBase via un pont (voir plus bas) ; autres caméras possibles |
 | *Option* **Volets roulants** | Se ferment tout seuls en Absent et en Nuit ; leur ouverture le matin arrête le mode Nuit | Modules Zigbee pour volets |
-| *Option* **Annonces vocales** | Délai de sortie, désarmement, ce qui est ouvert | Barre de son, enceinte (DLNA, Cast…) |
+| **Annonces vocales** | L'alarme dit ce qu'elle fait : armement, délai d'entrée, déclenchement, désarmement, ce qui est ouvert | Toute enceinte connectée : Google Cast, AirPlay, Sonos, Alexa, DLNA… |
 | *Option* **Fumée et fuites** | Affichées sur le tableau, alerte critique 24 h/24, hors alarme, et dans l'historique des alertes | Zigbee |
+| *Option* **Clavier et badges** | Armer, désarmer avec un code ou un badge RFID, bouton SOS | Clavier Zigbee avec lecteur RFID |
+| *Option* **Serrure, portail, garage** | Verrouillage et fermeture en Absent, alerte s'ils s'ouvrent alarme armée | Serrure connectée, relais Zigbee, module de porte de garage |
 
 ## Les tableaux de bord
 
@@ -93,7 +101,7 @@ Le tableau de tous les jours, en 3 blocs : **Alarme**, **Caméras**, **Capteurs*
 
 ![Journal 48 h](captures/journal-ordinateur.jpg)
 
-L'historique des 48 dernières heures : armements, désarmements, déclenchements, et chaque porte ou fenêtre ouverte puis fermée. Les détecteurs de mouvement en sont exclus, sinon ils noient tout le reste. La carte `journal-fiable` évite que le journal reste vide dans l'appli mobile ([dépannage](docs/guide.fr.md#9-dépannage)).
+L'historique des 48 dernières heures : armements, désarmements, déclenchements, et chaque porte ou fenêtre ouverte puis fermée. Les détecteurs de mouvement en sont exclus, sinon ils noient tout le reste. La carte `journal-fiable` évite que le journal reste vide dans l'appli mobile ([dépannage](docs/guide.fr.md#10-dépannage)).
 
 ### 5. Tableau des alertes
 
@@ -152,7 +160,7 @@ Le pont se connecte avec un **compte Eufy secondaire**, invité par le compte pr
 | `dist/` | `alarm-home-assistant.js` : toutes les cartes en un seul fichier, installable par le Marketplace (`hacs.json`) |
 | `www/` | Sources des cartes : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `volets-moderne.js` (tableau des volets), `carte-si-url.js`, `journal-fiable.js` |
 | `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `centre-de-controle.yaml`, `volets.yaml` |
-| `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `helpers.yaml`, `secrets.example.yaml` |
+| `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (clavier à badges, serrure, portail, garage) |
 | `themes/` | `alarme.yaml` : mêmes couleurs partout |
 | `tools/plan/` | Outils du Centre de contrôle : `placer-pastilles.html` (placer capteurs et caméras sur votre plan, génère le YAML), `dessiner-plan.py` (plan vectoriel d'exemple) |
 | `plans/` | `plan-exemple.svg`, un plan fictif simple |

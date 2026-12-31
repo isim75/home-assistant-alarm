@@ -197,25 +197,41 @@ automation alarme:
   mode: queued
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 5. Annonces vocales sur une barre de son / voice announcements on a soundbar
+# 5. Annonces vocales sur une enceinte ou une barre de son / voice announcements on a speaker
+#    L'alarme dit à voix haute ce qu'elle fait : armement (délai de sortie), armée, entrée
+#    détectée (délai d'entrée), déclenchée, désarmée, armement refusé.
+#    The alarm says out loud what it is doing: arming (exit delay), armed, entry detected
+#    (entry delay), triggered, disarmed, arming refused.
+#    Enceinte : tout media_player qui lit le TTS (Google Cast / Nest, Sonos, DLNA, AirPlay…).
+#    Speaker: any media_player that plays TTS (Google Cast / Nest, Sonos, DLNA, AirPlay…).
 #    Astuce : en Google Cast certaines barres coupent le dernier mot ; en DLNA non.
 #    Tip: some soundbars cut the last word over Google Cast; DLNA does not.
 - id: alarme_annonces
   alias: Alarme – annonces vocales
   triggers:
     - { trigger: state, entity_id: alarm_control_panel.alarmo, to: arming, id: arming }
-    - { trigger: state, entity_id: alarm_control_panel.alarmo, to: [armed_away, armed_home, armed_night], id: armee }
+    - { trigger: state, entity_id: alarm_control_panel.alarmo, to: [armed_away, armed_home, armed_night], from: arming, id: armee }
+    - { trigger: state, entity_id: alarm_control_panel.alarmo, to: pending, id: entree }
+    - { trigger: state, entity_id: alarm_control_panel.alarmo, to: triggered, id: declenchee }
     - { trigger: state, entity_id: alarm_control_panel.alarmo, to: disarmed, id: desarmee }
     - { trigger: event, event_type: alarme_armement_refuse, id: refus }
   variables:
     texte: >-
+      {% set ouverts = (state_attr('alarm_control_panel.alarmo','open_sensors') or {}).keys() | map('state_attr','friendly_name') | join(', ') %}
       {% if trigger.id == 'arming' %}
         {% if state_attr('alarm_control_panel.alarmo','arm_mode') == 'armed_night' %}Activation de l'alarme en mode nuit dans 60 secondes. N'ouvrez plus de porte ni de fenêtre.
         {% else %}Activation de l'alarme dans 60 secondes. Vous avez 60 secondes pour sortir.{% endif %}
       {% elif trigger.id == 'armee' %}Alarme activée.
+      {% elif trigger.id == 'entree' %}Bonjour. Désarmez l'alarme dans les 60 secondes.
+      {% elif trigger.id == 'declenchee' %}Alarme déclenchée. Intrusion détectée{{ ' : ' ~ ouverts if ouverts }}.
       {% elif trigger.id == 'desarmee' %}Alarme désactivée.
       {% else %}Alarme non activée. Ouvert : {{ trigger.event.data.capteurs | map('state_attr','friendly_name') | join(', ') }}.{% endif %}
   actions:
+    # Volume fixe pour les annonces (facultatif) / fixed announcement volume (optional)
+    - action: media_player.volume_set
+      continue_on_error: true
+      target: { entity_id: media_player.barre_de_son }
+      data: { volume_level: 0.5 }
     - action: tts.speak
       target: { entity_id: tts.google_translate_fr_fr }
       data:

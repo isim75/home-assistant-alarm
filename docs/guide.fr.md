@@ -22,14 +22,21 @@ Ce guide reprend, dans l'ordre, la mise en place d'une alarme complète sur Home
 | **Sirène intérieure** | Couloir ou entrée, en hauteur | Zigbee, alimentée sur secteur de préférence (elle sert aussi de relais). Vérifiez la puissance annoncée (90 dB et plus) |
 | **Sirène extérieure** | Façade visible depuis la rue | Les modèles solaires avec flash dissuadent. Attention : certaines ont leur propre radar qui sonne tout seul ; dans cet exemple, la sirène n'est armée que si une caméra voit une *personne* |
 | **Caméras extérieures** | Entrée, garage, jardin, arrière de la maison | Choisissez des caméras qui détectent les *personnes* (pas seulement le mouvement) et qui sont reconnues par Home Assistant. Voir la [section 6](#6-les-caméras) |
+| **Enceinte connectée** | Pièce de vie, près de l'entrée | Elle dit à voix haute ce que fait l'alarme : « Vous avez 60 secondes pour sortir », « Désarmez l'alarme », « Alarme désactivée ». Google Cast, AirPlay, Sonos, Alexa, DLNA… presque toutes conviennent. Voir [Les annonces vocales](#les-annonces-vocales) |
 
-Pour une maison de taille moyenne, comptez environ : 1 clé Zigbee, 10 à 25 détecteurs d'ouverture, 2 ou 3 détecteurs de présence, 1 ou 2 sirènes intérieures, 1 sirène extérieure et 2 à 4 caméras.
+**Le strict minimum** pour une vraie alarme : la box Home Assistant, la clé Zigbee, des **détecteurs d'ouverture** sur les portes et fenêtres accessibles, et **une sirène**. Tout le reste (détecteurs de présence, caméras, enceinte, clavier, serrure, portail, garage) vient en plus, quand vous voulez.
+
+Pour une maison de taille moyenne, comptez environ : 1 clé Zigbee, 10 à 25 détecteurs d'ouverture, 2 ou 3 détecteurs de présence, 1 ou 2 sirènes intérieures, 1 sirène extérieure, 2 à 4 caméras et 1 enceinte.
 
 ### Pour aller plus loin
 
 - **Modules de volets roulants** Zigbee : les volets se ferment en Absent et en Nuit, et leur ouverture le matin arrête le mode Nuit. Le tableau Volets les pilote tous ([section 7](#le-tableau-des-volets)).
 - **Détecteurs de fumée et de fuite** Zigbee : alerte critique sur le téléphone, même alarme désarmée.
-- **Une enceinte ou une barre de son** reconnue par Home Assistant (DLNA, Cast…) pour les annonces vocales.
+- **Un clavier Zigbee avec lecteur de badges RFID** près de la porte d'entrée : armer d'un appui, désarmer avec un code ou un badge, bouton SOS.
+- **Une serrure connectée** : se verrouille toute seule en Absent, alerte si elle reste ouverte.
+- **Un portail et une porte de garage motorisés** : pilotés depuis Home Assistant, fermés automatiquement en Absent, surveillés par l'alarme.
+
+Tout cela est détaillé dans la [section 8](#8-matériel-avancé).
 
 ### Le matériel de l'exemple
 
@@ -41,7 +48,7 @@ Pour une maison de taille moyenne, comptez environ : 1 clé Zigbee, 10 à 25 dé
 | Sirènes intérieures | Sirènes Zigbee | `siren.*` |
 | Sirène extérieure | Sirène solaire Tuya avec radar | `select.*_alarm_mode` (arm/disarm), pas de commande « sonner » |
 | Caméras | Eufy SoloCam + HomeBase | `camera.*`, `select.homebase_arming_mode` |
-| Annonces | Barre de son (DLNA ou Cast) | `media_player.barre_de_son` |
+| Annonces | Barre de son (DLNA ou Cast), toute enceinte connectée convient | `media_player.barre_de_son` |
 
 Astuce : avec Zigbee2MQTT, activez la **disponibilité** (Paramètres > Disponibilité). Un capteur à pile qui ne répond plus passe alors en « indisponible », et le tableau affiche « Hors ligne » au lieu d'un faux « Fermé ».
 
@@ -64,7 +71,38 @@ Astuce : avec Zigbee2MQTT, activez la **disponibilité** (Paramètres > Disponib
    - Le **détecteur de l'entrée** voit la personne qui sort. Cochez « Autoriser ouvert à l'armement » (`allow_open`) et donnez-lui les délais de sortie et d'entrée, comme la porte. Sinon l'armement est refusé.
    - Une **porte d'abri de jardin** trop loin du réseau peut être désactivée sans être supprimée (modes vides).
    - Les radars des sirènes extérieures **ne sont pas** des capteurs Alarmo : ils voient les animaux.
-5. **Utilisateur** : créez un utilisateur avec un code, exigé **seulement pour désarmer**. Armer se fait d'un appui.
+5. **Utilisateur** : créez un utilisateur avec un code, exigé **seulement pour désarmer**. Armer se fait d'un appui. Vous pouvez créer un utilisateur par personne (chacun son code, le journal dit qui a désarmé) ; un badge RFID est lui aussi un « code » d'utilisateur ([section 8](#8-matériel-avancé)).
+
+### Les états d'Alarmo
+
+Toutes les automatisations du dépôt réagissent à ces états de `alarm_control_panel.alarmo` :
+
+| État | Quand | Ce qui se passe dans l'exemple |
+|---|---|---|
+| `disarmed` | Désarmée | Annonce « Alarme désactivée », sirène extérieure désarmée |
+| `arming` | Délai de sortie (60 s) | Annonce « Vous avez 60 secondes pour sortir » ; en Nuit « N'ouvrez plus de porte ni de fenêtre » |
+| `armed_away`, `armed_home`, `armed_night` | Armée en Absent, Partiel ou Nuit | Volets fermés (Absent, Nuit), caméras dans le bon mode, annonce « Alarme activée » |
+| `pending` | Délai d'entrée (60 s) : la porte d'entrée vient de s'ouvrir | Annonce « Désarmez l'alarme dans les 60 secondes » |
+| `triggered` | Alarme déclenchée, pendant la durée de la sirène (180 s) | Sirènes, notification critique, annonce de ce qui a été ouvert |
+
+Si l'armement est refusé (quelque chose est ouvert), Alarmo reste `disarmed` et envoie l'événement `alarmo_failed_to_arm` : c'est lui qu'écoute le forçage au 2e essai (automatisation 3). Pendant `triggered`, l'attribut `open_sensors` dit quel capteur a déclenché.
+
+### Les réglages d'Alarmo à connaître
+
+Dans Alarmo, onglet **Capteurs**, chaque capteur a ces options :
+
+| Option | Rôle | Dans l'exemple |
+|---|---|---|
+| Utiliser le délai de sortie | Le capteur peut être ouvert pendant le délai de sortie | Porte d'entrée, porte du garage, détecteur de l'entrée |
+| Utiliser le délai d'entrée | Ouvert alors que l'alarme est armée : délai d'entrée au lieu d'un déclenchement immédiat | Mêmes capteurs |
+| Autoriser ouvert à l'armement (`allow_open`) | L'armement n'est pas refusé si le capteur est déjà ouvert ou actif | Détecteur de l'entrée seulement |
+| Toujours actif | Déclenche même alarme désarmée | Pour un détecteur d'arrachement (`*_tamper`) ou un bouton panique, pas pour une porte |
+| Armer à la fermeture | Arme dès que la porte se referme pendant le délai de sortie | Non utilisé |
+| Déclencher si indisponible | Un capteur qui disparaît du réseau déclenche l'alarme | Non utilisé : un capteur Zigbee qui décroche ferait sonner pour rien. Préférez une notification quand un capteur reste indisponible 30 min |
+
+Onglet **Général** : la **durée de déclenchement** (180 s) est la durée de l'état `triggered`, donc des sirènes intérieures. Ensuite, Alarmo revient au mode armé (ou se désarme si vous cochez « Désarmer après déclenchement »). Un capteur resté ouvert ne redéclenche pas en boucle.
+
+Onglets **Actions** et **Notifications** : Alarmo sait aussi allumer des sirènes et envoyer des notifications lui-même. Ce dépôt passe par des automatisations Home Assistant, plus faciles à lire, à tester et à copier ; n'utilisez pas les deux pour la même chose, sinon tout part en double.
 
 ## 3. Les cartes personnalisées
 
@@ -162,7 +200,7 @@ Dans `config/automations.yaml` :
 | 2 | Sirènes intérieures | Alarme déclenchée → sirènes allumées, puis éteintes |
 | 3 | Forçage au 2e essai | Partiel refusé → redemander dans les 2 min arme quand même et ferme les volets concernés |
 | 4 | Notifications | Déclenchement (alerte critique, mémorisée pour le tableau des alertes) et armement refusé, avec ce qui est ouvert |
-| 5 | Annonces vocales | « Vous avez 60 secondes pour sortir », etc. ; en Nuit : « n'ouvrez plus de porte ni de fenêtre » |
+| 5 | Annonces vocales | Armement, armée, entrée, déclenchement, désarmement, armement refusé, sur l'enceinte de votre choix ([détails](#les-annonces-vocales)) |
 | 6 | Fin du mode Nuit le matin | Désarme à 7 h, à l'ouverture d'un volet, ou sur un mouvement entre 6 h et 7 h, sans annonce |
 | 7 | Sirène extérieure | Armée seulement pendant une alarme, ou 3 min après qu'une caméra a vu une personne en Absent |
 | 8 | HomeBase selon l'alarme | Absent/Partiel → away, Nuit → custom2, Désarmé → schedule |
@@ -170,6 +208,62 @@ Dans `config/automations.yaml` :
 | 10 | Fumée ou fuite d'eau | Alerte critique 24 h/24, même alarme désarmée ; mémorisée pour le tableau des alertes |
 
 À adapter dans chaque bloc : les entity_id, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, la voix `tts.*`.
+
+### Les sirènes : comment elles se déclenchent
+
+```
+capteur ouvert ──► Alarmo : triggered ──► automatisation 2 : siren.turn_on (sirènes intérieures)
+   (porte d'entrée : pending 60 s d'abord)  automatisation 7 : sirène extérieure armée (sauf en Nuit)
+                                            automatisation 4 : notification critique
+                                            automatisation 5 : annonce sur l'enceinte
+fin des 180 s ou code tapé ──► Alarmo quitte triggered ──► automatisation 2 : siren.turn_off
+```
+
+- **Sirènes intérieures** (automatisation 2) : elles sonnent tant qu'Alarmo est `triggered`. C'est Alarmo qui fixe la durée (180 s) ; dès qu'on désarme, elles se taisent. Mettez-y toutes vos `siren.*` intérieures.
+- **Réglages de la sirène** : avec Zigbee2MQTT, chaque sirène a souvent des entités de volume, de mélodie et de durée maximale (`select.*_volume`, `select.*_melody`, `number.*_max_duration`). Réglez la durée maximale de la sirène au moins égale à celle d'Alarmo (180 s), sinon elle s'arrête avant. Masquez ensuite ces entités pour ne garder que la sirène.
+- **Sirène extérieure à radar** (automatisation 7) : elle n'a pas de commande « sonner », seulement armée ou désarmée. Elle est armée pendant une alarme (sauf en Nuit, car elle bipe à chaque changement), ou 3 min après qu'une caméra a vu une *personne* en Absent. Le reste du temps elle est désarmée : un chat ne fait rien sonner. Si votre sirène extérieure est une `siren.*` classique, ajoutez-la simplement à l'automatisation 2.
+- **Prévenir quand une sirène sonne** : l'automatisation 4 notifie déjà au déclenchement. Si vos sirènes peuvent sonner seules (radar, bouton), ajoutez une automatisation « une `siren.*` passe à `on` → notification ».
+- **Tester sans affoler le quartier** : baissez le volume de la sirène (ou débranchez-la), armez en Partiel, ouvrez une fenêtre, vérifiez sirène, notification et annonce, puis désarmez. Prévenez les voisins avant un vrai essai.
+
+### Les annonces vocales
+
+C'est ce qui rend l'alarme agréable au quotidien : elle **dit** ce qu'elle fait, sur n'importe quelle enceinte connectée de la maison. Personne n'a besoin de regarder un écran pour savoir si l'alarme est partie.
+
+| Moment | Annonce de l'exemple (automatisation 5) |
+|---|---|
+| Armement (délai de sortie) | « Activation de l'alarme dans 60 secondes. Vous avez 60 secondes pour sortir. » ; en Nuit : « … N'ouvrez plus de porte ni de fenêtre. » |
+| Alarme armée | « Alarme activée. » |
+| Armement refusé | « Alarme non activée. Ouvert : fenêtre de la cuisine. » |
+| Entrée (délai d'entrée) | « Bonjour. Désarmez l'alarme dans les 60 secondes. » |
+| Déclenchement | « Alarme déclenchée. Intrusion détectée : porte du garage. » |
+| Désarmement | « Alarme désactivée. » |
+
+**Ce qu'il faut** :
+1. **Une voix** (TTS) : Google Traduire (`tts.google_translate_fr_fr`, gratuit, besoin d'Internet), Piper (locale, fonctionne sans Internet), ou la voix de Home Assistant Cloud.
+2. **Une enceinte** que Home Assistant voit comme un `media_player`, puis remplacez `media_player.barre_de_son` dans l'automatisation 5. Testez d'abord dans Outils de développement > Actions avec `tts.speak`.
+3. Facultatif : un volume fixe pour les annonces (la 1re action de l'automatisation 5 le règle à 50 %). Pour remettre le volume d'avant, mémorisez `volume_level` dans une variable avant l'annonce, attendez la fin de la lecture, puis remettez-le.
+
+**Selon votre enceinte** :
+
+| Enceinte | Comment elle arrive dans Home Assistant | Ce qui change |
+|---|---|---|
+| **Google Nest / Chromecast, enceintes et barres « Chromecast built-in »** | Intégration Google Cast, découverte toute seule | Le plus simple. Certaines barres de son coupent le dernier mot et arrêtent la musique en cours |
+| **Sonos** | Intégration Sonos, découverte toute seule | Très fiable ; reprend la musique après l'annonce |
+| **Apple HomePod / HomePod mini, enceintes AirPlay** | Intégration Apple TV (elle voit aussi les HomePod) ou Music Assistant (lecteurs AirPlay) | Fonctionne, mais une annonce peut partir avec 1 à 2 s de retard ou échouer après une longue veille : testez |
+| **Amazon Echo (Alexa)** | Intégration Alexa Devices (intégrée à Home Assistant) ou Alexa Media Player (Marketplace) | N'utilise pas `tts.speak` : on envoie le texte avec `notify.send_message` vers l'entité `notify.<echo>_speak` (ou `_announce`, avec carillon). La voix est celle d'Alexa |
+| **Barres de son et amplis réseau (DLNA / UPnP)** | Intégration DLNA Digital Media Renderer | Souvent plus fiable que Cast pour les annonces sur une barre de son |
+| **Enceinte bon marché (jack ou Bluetooth)** | Branchée sur un petit récepteur réseau (Chromecast, récepteur Wi-Fi / AirPlay), ou sur un lecteur ESPHome, ou Home Assistant Voice qui a son propre haut-parleur | Le Bluetooth direct depuis la box Home Assistant est peu fiable : passez par un récepteur Wi-Fi |
+
+Exemple pour une Echo, à la place de l'action `tts.speak` de l'automatisation 5 :
+
+```yaml
+- action: notify.send_message
+  target: { entity_id: notify.echo_salon_speak }
+  data:
+    message: "{{ texte }}"
+```
+
+Plusieurs enceintes : listez-les dans `media_player_entity_id` (même protocole), ou dupliquez l'action. Évitez une enceinte dans une chambre pour les annonces de nuit.
 
 Le code de désarmement (n° 6) vient de `secrets.yaml` : copiez `config/secrets.example.yaml` dans `/config/secrets.yaml` avec votre code. `!secret` ne marche que dans les fichiers YAML ; si vous créez l'automatisation dans l'éditeur visuel, il faudra y écrire le code, et ne jamais publier cette automatisation.
 
@@ -260,17 +354,74 @@ Ce que montre chaque volet : Ouvert, Fermé, Ouvert à 50 % (si le module donne 
 
 Il n'y a pas de confirmation sur Tout ouvrir / Tout fermer : un volet se rouvre aussi vite qu'il se ferme. Le tableau ne remplace pas les automatisations : la fermeture en Absent et en Nuit (automatisation 1) et la fin du mode Nuit à l'ouverture d'un volet (automatisation 6) continuent de marcher.
 
-## 8. Ce que l'expérience a appris
+## 8. Matériel avancé
+
+Capteurs, sirènes, caméras et une enceinte font déjà une alarme complète. Ce qui suit la complète, comme sur une installation du commerce : un clavier à l'entrée, une serrure connectée, le portail et la porte de garage. Chaque élément est facultatif.
+
+### Clavier Zigbee et badges RFID
+
+Un **clavier mural** près de la porte d'entrée remplace le téléphone pour armer et désarmer, comme sur une alarme du commerce :
+
+- **armer d'un appui** sur Absent, Partiel ou Nuit, sans code ;
+- **désarmer** avec un code ou en présentant un **badge RFID** (porte-clés ou carte), pratique pour les enfants, une aide à domicile ou un voisin ;
+- **voyants et bips** : le clavier montre l'état de l'alarme et bipe pendant le délai d'entrée ;
+- **bouton SOS** (panique) qui lance les sirènes et une alerte ;
+- **anti-arrachement** : le clavier signale s'il est décroché du mur (`binary_sensor.*_tamper`).
+
+**Le matériel** : un clavier Zigbee pris en charge par Zigbee2MQTT ou ZHA, avec lecteur RFID intégré (par exemple le frient KEPZB-110, vendu avec des badges). Il fonctionne sur piles ; vérifiez sur la page de l'appareil dans Zigbee2MQTT qu'il remonte bien `action`, `action_code` et `arm_mode`.
+
+**Comment ça marche** :
+
+```
+touche / code / badge ──► Zigbee2MQTT : action + action_code ──► blueprint ou automatisation ──► Alarmo
+                                                                                                  │
+voyants et bips du clavier ◄── Zigbee2MQTT : arm_mode ◄── blueprint (suit l'état d'Alarmo) ◄─────┘
+```
+
+**Mise en place (Zigbee2MQTT)** :
+
+1. Appairez le clavier et donnez-lui un nom simple dans Zigbee2MQTT, par exemple « Clavier entrée » (son topic devient `zigbee2mqtt/Clavier entrée`).
+2. Installez un **blueprint clavier + Alarmo**, par exemple [frient keypad with Alarmo](https://github.com/Bygood91/frient_keypad_alarmo) (il en existe d'autres pour d'autres claviers). Il vérifie les codes tapés et renvoie l'état d'Alarmo au clavier (voyants, bips du délai d'entrée, « armement impossible »). Il propose aussi des cases pour lancer des actions à l'armement, au désarmement et sur le bouton SOS.
+3. Ajoutez les automatisations de [`config/materiel-avance/clavier-zigbee.yaml`](../config/materiel-avance/clavier-zigbee.yaml), en remplaçant « Clavier entrée » par le nom de votre clavier :
+   - **A. Armer sans code** : un appui sur Absent, Partiel ou Nuit arme Alarmo, comme sur le tableau ;
+   - **B. Un badge désarme** : le badge lu est transmis à Alarmo comme code ;
+   - **C. Script Panique** à brancher sur le bouton SOS : sirènes et notification critique.
+4. **Enregistrer un badge** : présentez-le au clavier, puis lisez l'identifiant reçu (il commence par `+`) dans l'entité `sensor.<clavier>_action_code` ou dans les journaux de Zigbee2MQTT. Dans Alarmo > Codes, créez un utilisateur (par exemple « Badge bleu ») avec cet identifiant comme code, autorisé à désarmer. Un badge perdu : supprimez ou désactivez son utilisateur, il ne désarme plus.
+5. Facultatif : ajoutez `binary_sensor.<clavier>_tamper` dans Alarmo comme capteur **Toujours actif**, pour déclencher si quelqu'un arrache le clavier.
+
+**Sécurité** : ne mettez jamais un vrai code dans le blueprint ou dans un fichier publié. Les codes et les badges vivent dans les utilisateurs Alarmo. Un badge se copie plus facilement qu'un code : réservez-le au désarmement d'une maison qui a aussi caméras et sirènes, et gardez le code pour les autres usages.
+
+Autres claviers possibles : d'autres claviers Zigbee (parfois sans lecteur RFID) ou Z-Wave fonctionnent avec Alarmo sur le même principe, avec leur propre blueprint. Une tablette murale avec le tableau Alarme peut aussi faire office de clavier.
+
+### Serrure connectée
+
+Une serrure motorisée sur la porte d'entrée (Zigbee, Z-Wave, Matter, ou Wi-Fi / Bluetooth avec un pont) apparaît comme `lock.*` dans Home Assistant : verrouillée, déverrouillée, bloquée.
+
+- **Verrouiller en partant** : l'automatisation D de [`config/materiel-avance/serrure-portail-garage.yaml`](../config/materiel-avance/serrure-portail-garage.yaml) (un package, à copier dans `/config/packages/`) verrouille la porte quand l'alarme passe en Absent.
+- **Être prévenu** : l'automatisation E notifie si la serrure se bloque, ou si elle reste déverrouillée 10 min alors que l'alarme est armée.
+- **Ne déverrouillez pas automatiquement au désarmement** : un badge ou un code qui désarme l'alarme ne doit pas ouvrir la porte en plus. Gardez les deux gestes séparés.
+- Si la serrure a son propre clavier, ses codes restent dans la serrure ; ne les recopiez pas dans Home Assistant.
+- Gardez de toute façon le **détecteur d'ouverture** sur la porte : la serrure dit si c'est verrouillé, pas si la porte est ouverte.
+
+### Portail et porte de garage motorisés
+
+- **Porte de garage** : un module de porte de garage (Wi-Fi, Zigbee ou Matter) ou l'intégration de la motorisation la rend pilotable comme un `cover.*` avec `device_class: garage`. Ajoutez un détecteur d'ouverture si le module n'en a pas, et déclarez-le dans Alarmo comme une **porte** (Absent, et Nuit si personne n'y passe la nuit).
+- **Portail** : la plupart des moteurs n'ont qu'une entrée « bouton » (ouvre, arrête, ferme à chaque appui). Un **module relais sec Zigbee** branché sur cette entrée, en mode impulsion (0,5 s), plus un **détecteur d'ouverture** sur le portail, donnent un vrai `cover.portail` : le package d'exemple le crée avec un modèle (`template: cover`). Le portail reste aussi commandé par sa télécommande et son visiophone ; le détecteur suit l'état réel.
+- **En Absent**, l'automatisation D ferme la porte du garage et le portail s'ils sont restés ouverts. L'automatisation E prévient s'ils s'ouvrent alors que l'alarme est armée.
+- **Sécurité** : vérifiez que la motorisation a sa cellule photoélectrique (arrêt sur obstacle) avant toute fermeture automatique, et n'ouvrez jamais à distance sans voir le portail (caméra).
+- **Sur les tableaux** : ajoutez-les au Centre de contrôle (pastille porte ou volet) et, si vous voulez, une carte de plus dans le tableau des volets (`custom:volets-piece` accepte tout `cover.*`).
+
+## 9. Ce que l'expérience a appris
 
 - **Peu de choses, bien lisibles** : pas de bandeaux d'avertissement, pas de sirènes ni d'automatisations sur le tableau de tous les jours, réservez-les à un tableau d'administration. Une pièce par sous-titre, jamais de pièces regroupées.
 - **Le journal** se noie sous les détecteurs de présence : ne mettez que l'alarme et les ouvertures.
 - **Un détecteur de fuite** qui n'a jamais rien envoyé reste « inconnu » : affichez OK, et rouge seulement s'il est « on ».
 - **Volets Zigbee** : un volet arrêté en cours de descente passe en « open ». Pour détecter un lever, écoutez « opening ».
-- **Annonces en Google Cast** : certaines barres de son coupent le dernier mot et la musique en cours ; DLNA fonctionne mieux.
+- **Annonces en Google Cast** : certaines barres de son coupent le dernier mot et la musique en cours ; DLNA fonctionne mieux. Les annonces sont ce que la famille apprécie le plus : on sait sans regarder si l'alarme est partie.
 - **Sirènes solaires à radar** : elles sonnent seules sur leur radar quand elles sont armées. Ne les armez que quand il le faut (automatisation 7). Elles bipent à chaque changement de mode : évitez-les en Nuit.
 - **Forçage** : seulement en Partiel. En Absent et en Nuit, tout doit être fermé.
 
-## 9. Dépannage
+## 10. Dépannage
 
 ### Le journal (48 h) est vide dans l'appli mobile
 
@@ -294,6 +445,6 @@ Il n'y a pas de confirmation sur Tout ouvrir / Tout fermer : un volet se rouvre 
 
 Cette carte s'appuie sur des éléments internes de l'interface de HA. Si une future version les change, elle se comporte simplement comme une carte Journal normale.
 
-## 10. Avant de publier vos propres modifications
+## 11. Avant de publier vos propres modifications
 
-Vérifiez qu'aucun de ces éléments ne traîne dans vos fichiers ou vos captures : prénoms dans les noms de pièces, adresse ou nom de domaine (DuckDNS…), adresses IP, codes d'alarme, numéros de série des caméras, identifiants Eufy, jetons d'accès, images des caméras, plaques d'immatriculation, plan réel de la maison.
+Vérifiez qu'aucun de ces éléments ne traîne dans vos fichiers ou vos captures : prénoms dans les noms de pièces, adresse ou nom de domaine (DuckDNS…), adresses IP, codes d'alarme, codes du clavier et identifiants de badges RFID, numéros de série des caméras, identifiants Eufy, jetons d'accès, images des caméras, plaques d'immatriculation, plan réel de la maison.

@@ -22,6 +22,9 @@ Most screenshots show the English interface; the large desktop screenshots and t
 | **Motion (presence) sensors** | In the rooms people walk through (hall, corridor, living room): they catch someone who got in without opening a watched door | 2 or 3 |
 | **Sirens** | An alarm that makes no noise scares no one. At least one indoor siren, ideally one outdoors | 1 to 3 |
 | **Outdoor cameras** | See what happens, detect a *person* (not a cat), record. They follow the alarm mode | 2 to 4 |
+| **Smart speaker** | The alarm talks: "You have 60 seconds to leave", "Disarm the alarm", "Alarm triggered", "Alarm disarmed". You know where the alarm stands without looking at a screen. Google Cast, AirPlay (HomePod), Sonos, Alexa, DLNA… | 1 or more |
+
+**The bare minimum**: the box, the Zigbee stick, contact sensors and one siren. That is already a real alarm. Add the rest whenever you like.
 
 Why **Zigbee**: sensors last 1 to 2 years on a coin cell, keep working when the Internet is down, are cheap, and mains-powered devices (shutter modules, plugs) strengthen the network. Prefer Zigbee sensors over battery Wi-Fi sensors, which drain fast and often depend on a cloud.
 
@@ -31,7 +34,9 @@ Why **Zigbee**: sensors last 1 to 2 years on a coin cell, keep working when the 
 |---|---|
 | **Roller shutter modules** | Shutters close on their own when you leave or at night, and a Shutters dashboard controls them all |
 | **Smoke and water leak sensors** | Phone alert, 24/7 |
-| **Speaker or soundbar** | Voice announcements: "You have 60 seconds to leave", "Alarm disarmed" |
+| **Zigbee keypad with RFID badge reader** | Arm with one press at the entrance, disarm with a code or a badge, SOS button, LEDs and entry-delay beeps |
+| **Smart lock** | Locks itself in Away, alerts if left unlocked or jammed |
+| **Motorised gate and garage door** | Controlled from Home Assistant, closed automatically in Away, watched by the alarm |
 
 The [guide](docs/guide.en.md#1-what-to-buy) explains what to choose.
 
@@ -40,8 +45,9 @@ The [guide](docs/guide.en.md#1-what-to-buy) explains what to choose.
 1. **Install the hardware**: Zigbee stick, then pair the sensors room by room ([guide, section 1](docs/guide.en.md#1-what-to-buy)).
 2. **Set up the alarm with Alarmo**: Away, Home, Night modes, entry and exit delays, disarm code ([section 2](docs/guide.en.md#2-alarmo)).
 3. **Install the dashboard**: custom cards and example dashboards ([sections 3 and 7](docs/guide.en.md#3-custom-cards)).
-4. **Add the automations**: sirens, notifications, announcements, shutters ([section 5](docs/guide.en.md#5-automations)).
+4. **Add the automations**: sirens, notifications, voice announcements on the speaker, shutters ([section 5](docs/guide.en.md#5-automations)).
 5. **Connect the cameras** ([section 6](docs/guide.en.md#6-cameras)).
+6. *If you like*: **badge keypad, lock, gate, garage door** ([section 8](docs/guide.en.md#8-advanced-hardware)).
 
 ## What the whole setup does
 
@@ -54,8 +60,10 @@ The [guide](docs/guide.en.md#1-what-to-buy) explains what to choose.
 | **Notifications** | Critical alert on the phone, refused arming with what is open; a tap opens the alerts dashboard | Home Assistant app |
 | **Outdoor cameras** | Follow the alarm, detect people | Eufy + HomeBase through a bridge (see below); other cameras work too |
 | *Optional* **Roller shutters** | Close on their own in Away and Night; opening one in the morning ends Night mode | Zigbee shutter modules |
-| *Optional* **Voice announcements** | Exit delay, disarming, what is open | Soundbar or smart speaker (DLNA, Cast…) |
+| **Voice announcements** | The alarm says what it is doing: arming, entry delay, triggered, disarmed, what is open | Any smart speaker: Google Cast, AirPlay, Sonos, Alexa, DLNA… |
 | *Optional* **Smoke and leaks** | Shown on the dashboard, critical phone alert 24/7, outside the alarm, and in the alert history | Zigbee |
+| *Optional* **Keypad and badges** | Arm, disarm with a code or an RFID badge, SOS button | Zigbee keypad with RFID reader |
+| *Optional* **Lock, gate, garage** | Locked and closed in Away, alert if opened while armed | Smart lock, Zigbee relay, garage-door module |
 
 ## The dashboards
 
@@ -95,7 +103,7 @@ The everyday dashboard, in 3 blocks: **Alarm**, **Cameras**, **Sensors**. On a p
 
 ![48 h logbook](captures/journal-telephone.en.jpg)
 
-The last 48 hours: arming, disarming, triggers, and every door or window opened and closed. Motion sensors are left out, otherwise they drown everything else. The `journal-fiable` card keeps the log from staying empty in the mobile app ([troubleshooting](docs/guide.en.md#9-troubleshooting)).
+The last 48 hours: arming, disarming, triggers, and every door or window opened and closed. Motion sensors are left out, otherwise they drown everything else. The `journal-fiable` card keeps the log from staying empty in the mobile app ([troubleshooting](docs/guide.en.md#10-troubleshooting)).
 
 ### 5. Alerts dashboard
 
@@ -154,7 +162,7 @@ The bridge logs in with a **secondary Eufy account** invited by the main one. It
 | `dist/` | `alarm-home-assistant.js`: every card in one file, installable from the Marketplace (`hacs.json`) |
 | `www/` | Card sources: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard), `volets-moderne.js` (shutters dashboard) |
 | `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `centre-de-controle.yaml` (control centre), `volets.yaml` (shutters) |
-| `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `helpers.yaml`, `secrets.example.yaml` |
+| `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (badge keypad, lock, gate, garage) |
 | `themes/` | `alarme.yaml`: the same colours everywhere |
 | `tools/plan/` | Control centre tools: `placer-pastilles.html` (place sensors and cameras on your plan, generates the YAML), `dessiner-plan.py` (example vector plan) |
 | `plans/` | `plan-exemple.svg`, a simple fictional plan |

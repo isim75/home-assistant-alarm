@@ -1,0 +1,99 @@
+# Serrure connectée, portail et porte de garage motorisés — package facultatif, maison fictive
+# Smart lock, motorised gate and garage door — optional package, fictional house
+#
+# FR : à copier dans /config/packages/ (comme config/packages/alarme.yaml) SEULEMENT si vous avez
+#      ce matériel. Entités fictives à remplacer :
+#        lock.serrure_entree                      serrure de la porte d'entrée (Zigbee, Z-Wave, Matter…)
+#        cover.porte_garage                       porte de garage motorisée (module Wi-Fi ou Zigbee)
+#        switch.portail_relais                    module relais sec branché sur l'entrée « bouton » du moteur
+#        binary_sensor.portail_contact            détecteur d'ouverture posé sur le portail
+#      Le code de la serrure et celui de l'alarme ne sont écrits nulle part ici.
+# EN : copy to /config/packages/ (like config/packages/alarme.yaml) ONLY if you own this hardware.
+#      Fictional entities to replace: front-door lock, motorised garage door, dry-contact relay
+#      wired to the gate motor's push-button input, contact sensor on the gate.
+#      No lock or alarm code is written here.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Portail : un relais (impulsion) + un détecteur d'ouverture = un vrai « cover » dans HA
+# Gate: a relay (pulse) + a contact sensor = a real "cover" in HA
+#   Le moteur de portail n'a qu'un bouton (ouvre / arrête / ferme à chaque appui) : le relais
+#   « appuie » 0,5 s (mode impulsion du module). Le détecteur dit s'il est ouvert ou fermé.
+#   The gate motor has a single button (open / stop / close on each press): the relay "presses"
+#   for 0.5 s (the module's pulse mode). The contact sensor says whether it is open or closed.
+template:
+  - cover:
+      - name: Portail
+        unique_id: portail_template
+        device_class: gate
+        state: "{{ 'open' if is_state('binary_sensor.portail_contact', 'on') else 'closed' }}"
+        open_cover:
+          - condition: state
+            entity_id: binary_sensor.portail_contact
+            state: "off"
+          - action: switch.turn_on
+            target: { entity_id: switch.portail_relais }
+        close_cover:
+          - condition: state
+            entity_id: binary_sensor.portail_contact
+            state: "on"
+          - action: switch.turn_on
+            target: { entity_id: switch.portail_relais }
+        stop_cover:
+          - action: switch.turn_on
+            target: { entity_id: switch.portail_relais }
+
+automation serrure_portail_garage:
+  # ───────────────────────────────────────────────────────────────────────────
+  # D. En Absent : verrouiller, fermer le garage et le portail s'ils sont restés ouverts
+  #    Away: lock, close the garage door and the gate if left open
+  - id: alarme_absent_verrouiller_fermer
+    alias: Alarme – en Absent, verrouiller la porte et fermer garage et portail
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.alarmo
+        to: armed_away
+    actions:
+      - action: lock.lock
+        continue_on_error: true
+        target: { entity_id: lock.serrure_entree }
+      - if:
+          - { condition: state, entity_id: cover.porte_garage, state: open }
+        then:
+          - action: cover.close_cover
+            continue_on_error: true
+            target: { entity_id: cover.porte_garage }
+      - if:
+          - { condition: state, entity_id: binary_sensor.portail_contact, state: "on" }
+        then:
+          - action: cover.close_cover
+            continue_on_error: true
+            target: { entity_id: cover.portail }
+    mode: single
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # E. Alerte si la serrure reste ouverte, se bloque, ou si garage / portail s'ouvrent alarme armée
+  #    Alert if the lock is left unlocked, jams, or if garage / gate open while armed
+  - id: alarme_serrure_garage_portail_alerte
+    alias: Alarme – serrure, garage ou portail à vérifier
+    triggers:
+      - { trigger: state, entity_id: lock.serrure_entree, to: jammed, id: bloquee }
+      - { trigger: state, entity_id: lock.serrure_entree, to: unlocked, for: "00:10:00", id: ouverte }
+      - { trigger: state, entity_id: cover.porte_garage, to: [opening, open], id: garage }
+      - { trigger: state, entity_id: binary_sensor.portail_contact, to: "on", id: portail }
+    conditions:
+      - condition: or
+        conditions:
+          - { condition: trigger, id: bloquee }
+          - condition: not
+            conditions:
+              - { condition: state, entity_id: alarm_control_panel.alarmo, state: disarmed }
+    actions:
+      - action: notify.mobile_app_mon_telephone
+        data:
+          title: "🔐 Sécurité de la maison"
+          message: >-
+            {{ {'bloquee': 'La serrure de l\'entrée est bloquée.',
+                'ouverte': 'La porte d\'entrée est déverrouillée depuis 10 minutes, alarme armée.',
+                'garage': 'La porte du garage s\'ouvre, alarme armée.',
+                'portail': 'Le portail s\'ouvre, alarme armée.'}[trigger.id] }}
+    mode: queued

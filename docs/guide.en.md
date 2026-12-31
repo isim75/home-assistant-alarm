@@ -40,14 +40,21 @@ Card option names are French (`entite`, `exclure`…), but English aliases are a
 | **Indoor siren** | Corridor or hall, up high | Zigbee, mains-powered if possible (it also relays). Check the stated loudness (90 dB or more) |
 | **Outdoor siren** | A wall visible from the street | Solar models with a flash deter. Beware: some have their own radar and sound on their own; in this example the siren is armed only when a camera sees a *person* |
 | **Outdoor cameras** | Entrance, garage, garden, back of the house | Pick cameras that detect *people* (not just motion) and that Home Assistant supports. See [section 6](#6-cameras) |
+| **Smart speaker** | Living area, near the front door | It says out loud what the alarm is doing: "You have 60 seconds to leave", "Disarm the alarm", "Alarm disarmed". Google Cast, AirPlay, Sonos, Alexa, DLNA… nearly all of them work. See [Voice announcements](#voice-announcements) |
 
-For an average house, plan roughly: 1 Zigbee stick, 10 to 25 contact sensors, 2 or 3 presence sensors, 1 or 2 indoor sirens, 1 outdoor siren and 2 to 4 cameras.
+**The bare minimum** for a real alarm: the Home Assistant box, the Zigbee stick, **contact sensors** on the reachable doors and windows, and **one siren**. Everything else (presence sensors, cameras, speaker, keypad, lock, gate, garage) comes on top, whenever you like.
+
+For an average house, plan roughly: 1 Zigbee stick, 10 to 25 contact sensors, 2 or 3 presence sensors, 1 or 2 indoor sirens, 1 outdoor siren, 2 to 4 cameras and 1 speaker.
 
 ### Going further
 
 - **Zigbee roller-shutter modules**: shutters close in Away and Night, and opening one in the morning ends Night mode. The Shutters dashboard controls them all ([section 7](#shutters-dashboard)).
 - **Zigbee smoke and leak sensors**: critical phone alert, even when the alarm is off.
-- **A speaker or soundbar** supported by Home Assistant (DLNA, Cast…) for voice announcements.
+- **A Zigbee keypad with an RFID badge reader** by the front door: arm with one press, disarm with a code or a badge, SOS button.
+- **A smart lock**: locks itself in Away, alerts if left unlocked.
+- **A motorised gate and garage door**: controlled from Home Assistant, closed automatically in Away, watched by the alarm.
+
+All of this is detailed in [section 8](#8-advanced-hardware).
 
 ### Example hardware
 
@@ -59,7 +66,7 @@ For an average house, plan roughly: 1 Zigbee stick, 10 to 25 contact sensors, 2 
 | Indoor sirens | Zigbee sirens | `siren.*` |
 | Outdoor siren | Tuya solar siren with radar | `select.*_alarm_mode` (arm/disarm), no "sound" command |
 | Cameras | Eufy SoloCam + HomeBase | `camera.*`, `select.homebase_arming_mode` |
-| Announcements | Soundbar (DLNA or Cast) | `media_player.barre_de_son` |
+| Announcements | Soundbar (DLNA or Cast), any smart speaker works | `media_player.barre_de_son` |
 
 Tip: with Zigbee2MQTT, turn on **availability** (Settings > Availability). A battery sensor that stops answering then becomes "unavailable" and the dashboard shows "Offline" instead of a false "Closed".
 
@@ -82,7 +89,38 @@ Tip: with Zigbee2MQTT, turn on **availability** (Settings > Availability). A bat
    - The **hallway motion sensor** sees the person leaving. Tick "Allow open while arming" (`allow_open`) and give it the exit and entry delays like the front door, otherwise arming is refused.
    - A **garden shed door** too far from the mesh can be disabled without deleting it (no modes).
    - The outdoor sirens' radars are **not** Alarmo sensors: they see animals.
-5. **User**: create a user with a code, required **only to disarm**. Arming is one tap.
+5. **User**: create a user with a code, required **only to disarm**. Arming is one tap. You can create one user per person (each with their own code, and the logbook says who disarmed); an RFID badge is also a user "code" ([section 8](#8-advanced-hardware)).
+
+### Alarmo states
+
+Every automation in the repository reacts to these states of `alarm_control_panel.alarmo`:
+
+| State | When | What happens in the example |
+|---|---|---|
+| `disarmed` | Disarmed | "Alarm disarmed" announcement, outdoor siren disarmed |
+| `arming` | Exit delay (60 s) | "You have 60 seconds to leave" announcement; at Night "Do not open any door or window" |
+| `armed_away`, `armed_home`, `armed_night` | Armed in Away, Home or Night | Shutters closed (Away, Night), cameras in the right mode, "Alarm armed" announcement |
+| `pending` | Entry delay (60 s): the front door just opened | "Disarm the alarm within 60 seconds" announcement |
+| `triggered` | Alarm triggered, for the siren duration (180 s) | Sirens, critical notification, announcement of what was opened |
+
+If arming is refused (something is open), Alarmo stays `disarmed` and fires the `alarmo_failed_to_arm` event: the force-on-2nd-try automation (3) listens to it. During `triggered`, the `open_sensors` attribute says which sensor tripped.
+
+### Alarmo settings worth knowing
+
+In Alarmo, **Sensors** tab, each sensor has these options:
+
+| Option | What it does | In the example |
+|---|---|---|
+| Use exit delay | The sensor may be open during the exit delay | Front door, garage door, hallway motion sensor |
+| Use entry delay | Opened while armed: entry delay instead of an immediate trigger | Same sensors |
+| Allow open while arming (`allow_open`) | Arming is not refused if the sensor is already open or active | Hallway motion sensor only |
+| Always on | Triggers even when disarmed | For a tamper sensor (`*_tamper`) or a panic button, not for a door |
+| Arm on close | Arms as soon as the door closes during the exit delay | Not used |
+| Trigger when unavailable | A sensor that drops off the network triggers the alarm | Not used: a Zigbee sensor dropping out would sound for nothing. Prefer a notification when a sensor stays unavailable for 30 min |
+
+**General** tab: the **trigger time** (180 s) is how long the `triggered` state lasts, hence the indoor sirens. Then Alarmo goes back to armed (or disarms if you tick "Disarm after triggering"). A sensor left open does not retrigger in a loop.
+
+**Actions** and **Notifications** tabs: Alarmo can also switch sirens on and send notifications by itself. This repository uses Home Assistant automations instead, easier to read, test and copy; do not use both for the same thing, or everything happens twice.
 
 ## 3. Custom cards
 
@@ -180,7 +218,7 @@ In `config/automations.yaml`:
 | 2 | Indoor sirens | Alarm triggered → sirens on, then off |
 | 3 | Force on 2nd try | Home refused → asking again within 2 min arms anyway and closes the affected shutters |
 | 4 | Notifications | Trigger (critical alert, stored for the alerts dashboard) and refused arming, saying what is open |
-| 5 | Voice announcements | "You have 60 seconds to leave", etc.; at Night: "do not open any door or window" (French texts, translate them) |
+| 5 | Voice announcements | Arming, armed, entry, triggered, disarmed, arming refused, on the speaker of your choice ([details](#voice-announcements); French texts, translate them) |
 | 6 | End Night mode in the morning | Disarms at 7:00, when a shutter starts opening, or on motion between 6:00 and 7:00, silently |
 | 7 | Outdoor siren | Armed only during an alarm, or for 3 min after a camera saw a person in Away |
 | 8 | HomeBase follows the alarm | Away/Home → away, Night → custom2, Disarmed → schedule |
@@ -188,6 +226,62 @@ In `config/automations.yaml`:
 | 10 | Smoke or water leak | Critical alert 24/7, even when disarmed; stored for the alerts dashboard |
 
 Adapt in each block: entity_ids, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, the `tts.*` voice.
+
+### Sirens: how they go off
+
+```
+sensor opened ──► Alarmo: triggered ──► automation 2: siren.turn_on (indoor sirens)
+  (front door: pending 60 s first)     automation 7: outdoor siren armed (except at Night)
+                                       automation 4: critical notification
+                                       automation 5: speaker announcement
+end of the 180 s or code typed ──► Alarmo leaves triggered ──► automation 2: siren.turn_off
+```
+
+- **Indoor sirens** (automation 2): they sound as long as Alarmo is `triggered`. Alarmo sets the duration (180 s); as soon as you disarm, they stop. Put all your indoor `siren.*` there.
+- **Siren settings**: with Zigbee2MQTT, each siren often has volume, melody and maximum duration entities (`select.*_volume`, `select.*_melody`, `number.*_max_duration`). Set the siren's maximum duration to at least Alarmo's (180 s), or it stops early. Then hide those entities to keep only the siren.
+- **Outdoor radar siren** (automation 7): it has no "sound" command, only armed or disarmed. It is armed during an alarm (except at Night, as it beeps at every change), or for 3 min after a camera saw a *person* in Away. The rest of the time it is disarmed: a cat sets nothing off. If your outdoor siren is a regular `siren.*`, just add it to automation 2.
+- **Know when a siren sounds**: automation 4 already notifies on trigger. If your sirens can sound by themselves (radar, button), add an automation "a `siren.*` turns `on` → notification".
+- **Test without alarming the neighbours**: lower the siren volume (or unplug it), arm in Home, open a window, check siren, notification and announcement, then disarm. Warn the neighbours before a real test.
+
+### Voice announcements
+
+This is what makes the alarm pleasant every day: it **says** what it is doing, on any smart speaker in the house. Nobody needs to look at a screen to know whether the alarm is on.
+
+| Moment | Example announcement (automation 5, in French in the file) |
+|---|---|
+| Arming (exit delay) | "Arming the alarm in 60 seconds. You have 60 seconds to leave."; at Night: "… Do not open any door or window." |
+| Armed | "Alarm armed." |
+| Arming refused | "Alarm not armed. Open: kitchen window." |
+| Entry (entry delay) | "Hello. Disarm the alarm within 60 seconds." |
+| Triggered | "Alarm triggered. Intrusion detected: garage door." |
+| Disarmed | "Alarm disarmed." |
+
+**What you need**:
+1. **A voice** (TTS): Google Translate (`tts.google_translate_en_com`, free, needs Internet), Piper (local, works offline), or the Home Assistant Cloud voice.
+2. **A speaker** that Home Assistant sees as a `media_player`, then replace `media_player.barre_de_son` in automation 5. Test first in Developer tools > Actions with `tts.speak`.
+3. Optional: a fixed volume for announcements (the first action of automation 5 sets it to 50%). To restore the previous volume, store `volume_level` in a variable before the announcement, wait for playback to end, then set it back.
+
+**Depending on your speaker**:
+
+| Speaker | How it reaches Home Assistant | What changes |
+|---|---|---|
+| **Google Nest / Chromecast, "Chromecast built-in" speakers and soundbars** | Google Cast integration, discovered automatically | The simplest. Some soundbars cut the last word and stop the music playing |
+| **Sonos** | Sonos integration, discovered automatically | Very reliable; resumes the music after the announcement |
+| **Apple HomePod / HomePod mini, AirPlay speakers** | Apple TV integration (it also finds HomePods) or Music Assistant (AirPlay players) | Works, but an announcement may start 1–2 s late or fail after a long sleep: test it |
+| **Amazon Echo (Alexa)** | Alexa Devices integration (built into Home Assistant) or Alexa Media Player (Marketplace) | Does not use `tts.speak`: send the text with `notify.send_message` to the `notify.<echo>_speak` entity (or `_announce`, with a chime). The voice is Alexa's |
+| **Network soundbars and amplifiers (DLNA / UPnP)** | DLNA Digital Media Renderer integration | Often more reliable than Cast for announcements on a soundbar |
+| **Cheap speaker (jack or Bluetooth)** | Plugged into a small network receiver (Chromecast, Wi-Fi / AirPlay receiver), an ESPHome media player, or Home Assistant Voice, which has its own speaker | Direct Bluetooth from the Home Assistant box is unreliable: go through a Wi-Fi receiver |
+
+Example for an Echo, instead of the `tts.speak` action of automation 5:
+
+```yaml
+- action: notify.send_message
+  target: { entity_id: notify.echo_salon_speak }
+  data:
+    message: "{{ texte }}"
+```
+
+Several speakers: list them in `media_player_entity_id` (same protocol), or duplicate the action. Avoid a bedroom speaker for night announcements.
 
 The disarm code (#6) comes from `secrets.yaml`: copy `config/secrets.example.yaml` to `/config/secrets.yaml` with your code. `!secret` only works in YAML files; if you create the automation in the visual editor you will have to type the code there, and never publish that automation.
 
@@ -278,17 +372,74 @@ What each shutter shows: Open, Closed, 50 % open (when the module reports its po
 
 There is no confirmation on Open all / Close all: a shutter reopens as fast as it closes. The dashboard does not replace the automations: closing in Away and Night (automation 1) and ending Night mode when a shutter opens (automation 6) keep working.
 
-## 8. Lessons learned
+## 8. Advanced hardware
+
+Sensors, sirens, cameras and a speaker already make a complete alarm. What follows rounds it off, like a professional installation: a keypad at the entrance, a smart lock, the gate and the garage door. Each one is optional.
+
+### Zigbee keypad and RFID badges
+
+A **wall keypad** by the front door replaces the phone to arm and disarm, like a shop-bought alarm:
+
+- **arm with one press** on Away, Home or Night, no code;
+- **disarm** with a code or by showing an **RFID badge** (key fob or card), handy for children, a home help or a neighbour;
+- **LEDs and beeps**: the keypad shows the alarm state and beeps during the entry delay;
+- **SOS (panic) button** that starts the sirens and an alert;
+- **tamper**: the keypad reports being pulled off the wall (`binary_sensor.*_tamper`).
+
+**Hardware**: a Zigbee keypad supported by Zigbee2MQTT or ZHA, with a built-in RFID reader (for example the frient KEPZB-110, sold with badges). It runs on batteries; check on its Zigbee2MQTT device page that it reports `action`, `action_code` and `arm_mode`.
+
+**How it works**:
+
+```
+key / code / badge ──► Zigbee2MQTT: action + action_code ──► blueprint or automation ──► Alarmo
+                                                                                            │
+keypad LEDs and beeps ◄── Zigbee2MQTT: arm_mode ◄── blueprint (follows Alarmo's state) ◄───┘
+```
+
+**Setup (Zigbee2MQTT)**:
+
+1. Pair the keypad and give it a simple name in Zigbee2MQTT, for example "Clavier entrée" (its topic becomes `zigbee2mqtt/Clavier entrée`).
+2. Install a **keypad + Alarmo blueprint**, for example [frient keypad with Alarmo](https://github.com/Bygood91/frient_keypad_alarmo) (others exist for other keypads). It checks typed codes and sends Alarmo's state back to the keypad (LEDs, entry-delay beeps, "cannot arm"). It also has slots to run actions on arming, disarming and the SOS button.
+3. Add the automations from [`config/materiel-avance/clavier-zigbee.yaml`](../config/materiel-avance/clavier-zigbee.yaml), replacing "Clavier entrée" with your keypad's name:
+   - **A. Arm without a code**: a press on Away, Home or Night arms Alarmo, as on the dashboard;
+   - **B. A badge disarms**: the badge read is passed to Alarmo as the code;
+   - **C. Panic script** for the SOS button: sirens and a critical notification.
+4. **Register a badge**: show it to the keypad, then read the id received (it starts with `+`) in the `sensor.<keypad>_action_code` entity or in the Zigbee2MQTT logs. In Alarmo > Codes, create a user (for example "Blue badge") with that id as its code, allowed to disarm. Lost badge: delete or disable its user and it no longer disarms.
+5. Optional: add `binary_sensor.<keypad>_tamper` to Alarmo as an **Always on** sensor, to trigger if someone rips the keypad off.
+
+**Security**: never put a real code in the blueprint or in a published file. Codes and badges live in the Alarmo users. A badge is easier to copy than a code: keep it for disarming a house that also has cameras and sirens, and keep the code for anything else.
+
+Other keypads: other Zigbee keypads (sometimes without an RFID reader) or Z-Wave ones work with Alarmo the same way, with their own blueprint. A wall tablet showing the Alarm dashboard can also act as a keypad.
+
+### Smart lock
+
+A motorised lock on the front door (Zigbee, Z-Wave, Matter, or Wi-Fi / Bluetooth through a bridge) shows up as `lock.*` in Home Assistant: locked, unlocked, jammed.
+
+- **Lock when leaving**: automation D in [`config/materiel-avance/serrure-portail-garage.yaml`](../config/materiel-avance/serrure-portail-garage.yaml) (a package, to copy into `/config/packages/`) locks the door when the alarm switches to Away.
+- **Get told**: automation E notifies if the lock jams, or stays unlocked for 10 min while the alarm is armed.
+- **Do not unlock automatically on disarm**: a badge or code that disarms the alarm should not open the door as well. Keep the two actions separate.
+- If the lock has its own keypad, its codes stay in the lock; do not copy them into Home Assistant.
+- Keep the **contact sensor** on the door anyway: the lock says whether it is locked, not whether the door is open.
+
+### Motorised gate and garage door
+
+- **Garage door**: a garage-door module (Wi-Fi, Zigbee or Matter) or the opener's own integration makes it controllable as a `cover.*` with `device_class: garage`. Add a contact sensor if the module has none, and declare it in Alarmo as a **door** (Away, and Night if nobody goes through it at night).
+- **Gate**: most gate motors only have a "push-button" input (open, stop, close on each press). A **Zigbee dry-contact relay module** wired to that input, in pulse mode (0.5 s), plus a **contact sensor** on the gate, make a real `cover.portail`: the example package creates it with a template (`template: cover`). The gate is still driven by its remote and video intercom; the sensor follows the real state.
+- **In Away**, automation D closes the garage door and the gate if they were left open. Automation E warns if they open while the alarm is armed.
+- **Safety**: check that the opener has its photocell (stop on obstacle) before any automatic closing, and never open remotely without seeing the gate (camera).
+- **On the dashboards**: add them to the Control centre (door or shutter badge) and, if you like, one more card in the shutters dashboard (`custom:volets-piece` accepts any `cover.*`).
+
+## 9. Lessons learned
 
 - **Few things, easy to read**: no warning banners, no sirens or automations on the everyday dashboard; keep those for an admin dashboard. One room per heading, never grouped rooms.
 - **The logbook** drowns under motion sensors: keep only the alarm and the openings.
 - **A leak sensor** that never reported stays "unknown": show OK, and red only when "on".
 - **Zigbee shutters**: a shutter stopped halfway down reports "open". To detect someone getting up, listen for "opening".
-- **Announcements over Google Cast**: some soundbars cut the last word and stop the music; DLNA works better.
+- **Announcements over Google Cast**: some soundbars cut the last word and stop the music; DLNA works better. Announcements are what the family likes most: you know without looking whether the alarm is on.
 - **Solar radar sirens**: once armed they sound on their own radar. Arm them only when needed (automation 7). They beep at every mode change: avoid them at Night.
 - **Forcing**: Home mode only. In Away and Night everything must be closed.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 ### The 48 h logbook is empty in the mobile app
 
@@ -312,6 +463,6 @@ There is no confirmation on Open all / Close all: a shutter reopens as fast as i
 
 This card relies on internal parts of the HA frontend. If a future release changes them, it simply behaves like a plain Logbook card.
 
-## 10. Before publishing your own changes
+## 11. Before publishing your own changes
 
-Check that none of these remain in your files or screenshots: first names in room names, address or domain name (DuckDNS…), IP addresses, alarm codes, camera serial numbers, Eufy credentials, access tokens, camera pictures, licence plates, the real floor plan of the house.
+Check that none of these remain in your files or screenshots: first names in room names, address or domain name (DuckDNS…), IP addresses, alarm codes, keypad codes and RFID badge ids, camera serial numbers, Eufy credentials, access tokens, camera pictures, licence plates, the real floor plan of the house.

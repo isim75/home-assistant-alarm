@@ -1,0 +1,85 @@
+# Clavier Zigbee avec lecteur de badges RFID — facultatif, maison fictive
+# Zigbee keypad with RFID badge reader — optional, fictional house
+#
+# FR : exemple avec un clavier Zigbee pris en charge par Zigbee2MQTT et nommé « Clavier entrée »
+#      dans Zigbee2MQTT (topic zigbee2mqtt/Clavier entrée). Le clavier envoie une « action »
+#      (arm_all_zones, arm_day_zones, arm_night_zones, disarm, panic) et le code tapé dans
+#      « action_code ». Un badge RFID arrive aussi dans « action_code », précédé d'un « + ».
+#      À utiliser AVEC un blueprint clavier + Alarmo (voir le guide, section 8) qui vérifie les
+#      codes tapés et renvoie l'état de l'alarme au clavier (voyants, bips du délai d'entrée).
+#      Ces automatisations n'ont pas leur place dans le package : copiez-les seulement si vous
+#      avez le clavier. Aucun code n'est écrit ici : les codes et les badges sont ceux des
+#      utilisateurs Alarmo.
+# EN : example with a Zigbee keypad supported by Zigbee2MQTT and named "Clavier entrée" in
+#      Zigbee2MQTT (topic zigbee2mqtt/Clavier entrée). The keypad sends an "action"
+#      (arm_all_zones, arm_day_zones, arm_night_zones, disarm, panic) and the typed code in
+#      "action_code". An RFID badge also arrives in "action_code", prefixed with "+".
+#      Use it WITH a keypad + Alarmo blueprint (see the guide, section 8) that checks typed codes
+#      and sends the alarm state back to the keypad (LEDs, entry-delay beeps).
+#      Not part of the package: copy these only if you own the keypad. No code is written here:
+#      codes and badges are those of the Alarmo users.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# A. Armer d'un appui, sans code / arm with one press, no code
+#    Comme sur le tableau : le code ne sert qu'à désarmer.
+#    Same as the dashboard: the code is only needed to disarm.
+- id: clavier_armer_sans_code
+  alias: Clavier – armer sans code
+  triggers:
+    - trigger: mqtt
+      topic: zigbee2mqtt/Clavier entrée
+  conditions:
+    - condition: template
+      value_template: >-
+        {{ trigger.payload_json is mapping
+           and trigger.payload_json.get('action') in ['arm_all_zones', 'arm_day_zones', 'arm_night_zones']
+           and (trigger.payload_json.get('action_code') | string | trim) in ['', 'None'] }}
+  actions:
+    - action: >-
+        {{ {'arm_all_zones': 'alarm_control_panel.alarm_arm_away',
+            'arm_day_zones': 'alarm_control_panel.alarm_arm_home',
+            'arm_night_zones': 'alarm_control_panel.alarm_arm_night'}[trigger.payload_json.action] }}
+      target: { entity_id: alarm_control_panel.alarmo }
+  mode: parallel
+  max: 5
+
+# ─────────────────────────────────────────────────────────────────────────────
+# B. Un badge RFID désarme / an RFID badge disarms
+#    L'identifiant lu (« +… ») est passé tel quel à Alarmo comme code : seul un badge enregistré
+#    comme code d'un utilisateur Alarmo désarme. Perdre un badge = supprimer son utilisateur.
+#    The id read ("+…") is passed to Alarmo as the code: only a badge saved as an Alarmo user's
+#    code disarms. Lost badge = delete that user.
+- id: clavier_badge_desarme
+  alias: Clavier – un badge RFID désarme
+  triggers:
+    - trigger: mqtt
+      topic: zigbee2mqtt/Clavier entrée
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.payload_json is mapping and (trigger.payload_json.get('action_code') | string).startswith('+') }}"
+    - condition: not
+      conditions:
+        - { condition: state, entity_id: alarm_control_panel.alarmo, state: disarmed }
+  actions:
+    - action: alarm_control_panel.alarm_disarm
+      target: { entity_id: alarm_control_panel.alarmo }
+      data:
+        code: "{{ trigger.payload_json.action_code }}"
+  mode: single
+
+# ─────────────────────────────────────────────────────────────────────────────
+# C. Script « Panique » à brancher sur le bouton SOS du clavier (entrée « panic » du blueprint)
+#    "Panic" script for the keypad's SOS button (the blueprint's "panic" input)
+#    À mettre dans scripts.yaml (sans le « - id ») ou à recréer dans l'éditeur de scripts.
+#    Put it in scripts.yaml or rebuild it in the script editor.
+# panique:
+#   alias: Panique
+#   sequence:
+#     - action: siren.turn_on
+#       target: { entity_id: [siren.sirene_salon, siren.sirene_couloir] }
+#     - action: notify.mobile_app_mon_telephone
+#       data:
+#         title: "🆘 Bouton panique"
+#         message: "Le bouton SOS du clavier de l'entrée a été pressé."
+#         data: { push: { sound: { name: default, critical: 1, volume: 1.0 } } }
+#   mode: single
