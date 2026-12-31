@@ -19,6 +19,21 @@ input_text:
   alarme_mode_refuse:
     name: Alarme – mode refusé
     max: 32
+  # Dernière alerte de chaque type, pour le tableau Alertes : « JJ/MM/AAAA HH:MM|texte »
+  # Latest alert of each type, for the Alerts dashboard: "DD/MM/YYYY HH:MM|text"
+  # Écrites par les automatisations 4 et 10 / written by automations 4 and 10.
+  derniere_alerte_intrusion:
+    name: Dernière alerte intrusion
+    max: 255
+    icon: mdi:shield-alert
+  derniere_alerte_fumee:
+    name: Dernière alerte fumée
+    max: 255
+    icon: mdi:fire-alert
+  derniere_alerte_fuite_d_eau:
+    name: Dernière alerte fuite d'eau
+    max: 255
+    icon: mdi:water-alert
 
 timer:
   # Fenêtre de 2 min pour forcer l'armement / 2-minute window to force arming

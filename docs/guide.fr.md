@@ -68,9 +68,10 @@ Astuce : avec Zigbee2MQTT, activez la **disponibilité** (Paramètres > Disponib
 
 ## 3. Les cartes personnalisées
 
-1. Copiez `www/alarme-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` et `www/journal-fiable.js` dans `/config/www/` (avec l'add-on File editor ou Samba).
+1. Copiez `www/alarme-moderne.js`, `www/alertes-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` et `www/journal-fiable.js` dans `/config/www/` (avec l'add-on File editor ou Samba).
 2. Paramètres > Tableaux de bord > ⋮ > Ressources > Ajouter :
    - `/local/alarme-moderne.js` (module JavaScript)
+   - `/local/alertes-moderne.js` (module JavaScript)
    - `/local/gros-bouton.js` (module JavaScript)
    - `/local/carte-si-url.js` (module JavaScript)
    - `/local/journal-fiable.js` (module JavaScript)
@@ -107,6 +108,18 @@ La carte liste tous les `binary_sensor.*_contact` ouverts. Si vos capteurs ont u
 
 **`custom:journal-fiable`** : `card` (une carte `logbook`). Enveloppe le Journal pour qu'il ne reste pas vide dans l'appli mobile (voir Dépannage). Mettez `grid_options` sur l'enveloppe, pas sur la carte logbook.
 
+**`custom:alertes-derniere`** et **`custom:alertes-historique`** (`www/alertes-moderne.js`, tableau des alertes)
+
+| Option | Défaut | Rôle |
+|---|---|---|
+| `types` | intrusion, fumée, fuite d'eau | Liste de `{ entite, nom, icone, couleur }`, une par type d'alerte (entrées `input_text`) |
+| `alarme` | `alarm_control_panel.alarmo` | (dernière) Bandeau qui clignote pendant une alarme en cours |
+| `en_cours` | `[]` | (dernière) Capteurs dont l'état « on » veut dire alerte en cours (fumée, fuite) |
+| `recent_heures` | `24` | (dernière) Durée pendant laquelle le bandeau garde la couleur de la dernière alerte |
+| `jours` | `10` | (historique) Nombre de jours relus dans l'historique de HA |
+| `ignorer` | `^TEST` | Textes d'alerte à masquer (expression régulière) |
+| `langue` | langue de l'utilisateur | `fr` ou `en` |
+
 ## 4. Les entrées (helpers)
 
 Créez dans Paramètres > Appareils et services > Entrées, avec les mêmes noms que `config/helpers.yaml` :
@@ -115,6 +128,7 @@ Créez dans Paramètres > Appareils et services > Entrées, avec les mêmes noms
 - `input_text.alarme_mode_refuse`
 - `timer.alarme_forcage_armement_possible` : 2 min
 - `timer.sirenes_exterieures_armees_personne_vue` : 3 min
+- `input_text.derniere_alerte_intrusion`, `input_text.derniere_alerte_fumee`, `input_text.derniere_alerte_fuite_d_eau` : 255 caractères max (tableau des alertes)
 
 ## 5. Les automatisations
 
@@ -125,12 +139,13 @@ Dans `config/automations.yaml` :
 | 1 | Fermer les volets | Absent ou Nuit → tous les volets se ferment |
 | 2 | Sirènes intérieures | Alarme déclenchée → sirènes allumées, puis éteintes |
 | 3 | Forçage au 2e essai | Partiel refusé → redemander dans les 2 min arme quand même et ferme les volets concernés |
-| 4 | Notifications | Déclenchement (alerte critique) et armement refusé, avec ce qui est ouvert |
+| 4 | Notifications | Déclenchement (alerte critique, mémorisée pour le tableau des alertes) et armement refusé, avec ce qui est ouvert |
 | 5 | Annonces vocales | « Vous avez 60 secondes pour sortir », etc. ; en Nuit : « n'ouvrez plus de porte ni de fenêtre » |
 | 6 | Fin du mode Nuit le matin | Désarme à 7 h, à l'ouverture d'un volet, ou sur un mouvement entre 6 h et 7 h, sans annonce |
 | 7 | Sirène extérieure | Armée seulement pendant une alarme, ou 3 min après qu'une caméra a vu une personne en Absent |
 | 8 | HomeBase selon l'alarme | Absent/Partiel → away, Nuit → custom2, Désarmé → schedule |
 | 9 | Mode caméras affiché | Garde « Programme » affiché quand la HomeBase change d'elle-même |
+| 10 | Fumée ou fuite d'eau | Alerte critique 24 h/24, même alarme désarmée ; mémorisée pour le tableau des alertes |
 
 À adapter dans chaque bloc : les entity_id, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, la voix `tts.*`.
 
@@ -153,9 +168,36 @@ Pas de caméras Eufy ? Toute caméra reconnue par Home Assistant convient (Reoli
 
 1. Paramètres > Tableaux de bord > Ajouter un tableau de bord > « Nouveau tableau de bord à partir de zéro ». Nommez-le par exemple « Alarme », adresse `alarme-maison`.
 2. Ouvrez-le, ⋮ > Modifier, puis ⋮ > Éditeur de configuration brute, collez `dashboards/alarme.yaml`, enregistrez.
-3. Faites de même pour `volets.yaml` et `centre-de-controle.yaml` (adresse `centre-de-controle`).
+3. Faites de même pour `volets.yaml`, `alertes.yaml` (adresse `alertes-maison`) et `centre-de-controle.yaml` (adresse `centre-de-controle`).
 4. Facultatif : thème `themes/alarme.yaml` pour que les boutons natifs d'alarme aient les mêmes couleurs.
 5. Pour en faire le tableau d'accueil : dans Paramètres > Tableaux de bord, ouvrez les réglages du tableau et choisissez l'option qui en fait le tableau par défaut (selon la version de HA, ce réglage vaut pour l'appareil, le compte, ou tout le monde). Le profil de chaque utilisateur peut aussi choisir son tableau d'accueil.
+
+### Le tableau des alertes
+
+C'est le tableau qu'ouvre un appui sur une notification d'alerte (`url` / `clickAction` : `/alertes-maison/alertes` dans les automatisations 4 et 10). Il a deux cartes :
+
+1. `custom:alertes-derniere` : un grand bandeau (dernière alerte, ou vert « Tout est calme ») et une vignette par type d'alerte.
+2. `custom:alertes-historique` : la liste des alertes des derniers jours, regroupées par jour.
+
+**D'où viennent les données**
+
+```
+Alarme déclenchée ──► automatisation 4 ──► notification + input_text.derniere_alerte_intrusion
+Fumée / fuite     ──► automatisation 10 ─► notification + input_text.derniere_alerte_fumee / _fuite_d_eau
+                                                          │
+                     valeur « 31/12/2026 17:40|Porte d'entrée »
+                                                          │
+             ┌────────────────────────────────────────────┴───────────────────────┐
+   valeur actuelle (gardée sans limite)                  valeurs passées (enregistreur de HA, 10 jours)
+             │                                                                    │
+   bandeau + vignettes (alertes-derniere)                  historique (alertes-historique)
+```
+
+- **Format** : `JJ/MM/AAAA HH:MM|texte`. Le texte est ce qui a déclenché : les capteurs ouverts pour une intrusion (attribut `open_sensors` d'Alarmo), le nom du détecteur pour la fumée et les fuites.
+- **Dernière alerte** : c'est la valeur actuelle de l'entrée, gardée même après un redémarrage, sans limite de durée.
+- **Historique** : la carte demande à Home Assistant (`history/history_during_period`) les valeurs prises par les 3 entrées sur les `jours` derniers jours. L'enregistreur garde 10 jours par défaut ; pour plus, augmentez `purge_keep_days` dans la configuration de `recorder:` et l'option `jours` de la carte. La carte se recharge à chaque nouvelle alerte et quand l'appli revient au premier plan (même précaution que pour le journal).
+- **Effacer une alerte** (un essai par exemple) : Paramètres > Entrées > l'entrée > valeur vide. Elle disparaît du bandeau ; dans l'historique elle reste jusqu'à la purge, sauf si son texte commence par « TEST » (option `ignorer`).
+- **Ajouter un type d'alerte** (gaz, congélateur…) : une entrée `input_text` de plus, une ligne `input_text.set_value` dans l'automatisation qui alerte, et une ligne dans `types` des deux cartes.
 
 ### Le Centre de contrôle
 

@@ -1,0 +1,86 @@
+# Tableau « Alertes » (version 1, d'origine) — sans carte perso : markdown + Mushroom
+# "Alerts" dashboard (version 1, original) — no custom card: markdown + Mushroom
+#
+# FR : gardé pour comparaison, ou si vous ne voulez pas de carte JavaScript. La version 2
+#      (dashboards/alertes.yaml) le remplace et ajoute l'historique.
+# EN : kept for comparison, or if you want no JavaScript card. Version 2
+#      (dashboards/alertes.yaml) replaces it and adds the history.
+#
+# Prérequis / requirements: Mushroom, the 3 input_text of config/helpers.yaml.
+
+views:
+- icon: mdi:bell-alert
+  max_columns: 2
+  path: alertes
+  sections:
+  - cards:
+    - heading: Dernière alerte
+      icon: mdi:bell-alert
+      type: heading
+    - content: '{% set noms = {''input_text.derniere_alerte_fumee'':''🔥 Fumée détectée'',''input_text.derniere_alerte_fuite_d_eau'':''💧 Fuite d’eau détectée'',''input_text.derniere_alerte_intrusion'':''🚨 Intrusion détectée''} %}{% set a = expand(noms.keys()|list) | selectattr(''state'',''search'',''[|]'') | sort(attribute=''last_changed'', reverse=true) | list %}{% if not a %}<center>
+
+
+        ## ✅ Aucune alerte enregistrée
+
+
+        </center>{% else %}{% set p = a[0].state.split(''|'') %}<center>
+
+
+        # {{ noms[a[0].entity_id] }}
+
+
+        ## {{ p[1] }}
+
+
+        ## le {{ p[0].split('' '')[0] }} à {{ p[0].split('' '')[1] }}
+
+
+        </center>{% endif %}'
+      type: markdown
+    type: grid
+  - cards:
+    - heading: Dernière alerte de chaque type
+      icon: mdi:history
+      type: heading
+    - type: custom:mushroom-template-card
+      entity: input_text.derniere_alerte_intrusion
+      icon: mdi:shield-alert
+      primary: Intrusion
+      secondary: '{% set s = states(entity) %}{% if ''|'' in s %}{% set p = s.split(''|'') %}le {{ p[0].split('' '')[0] }} à {{ p[0].split('' '')[1] }} · {{ p[1] }}{% else %}aucune alerte{% endif %}'
+      color: '{{ ''red'' if ''|'' in states(entity) else ''green'' }}'
+      multiline_secondary: true
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+      grid_options:
+        columns: 12
+    - type: custom:mushroom-template-card
+      entity: input_text.derniere_alerte_fumee
+      icon: mdi:fire-alert
+      primary: Fumée
+      secondary: '{% set s = states(entity) %}{% if ''|'' in s %}{% set p = s.split(''|'') %}le {{ p[0].split('' '')[0] }} à {{ p[0].split('' '')[1] }} · {{ p[1] }}{% else %}aucune alerte{% endif %}'
+      color: '{{ ''deep-orange'' if ''|'' in states(entity) else ''green'' }}'
+      multiline_secondary: true
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+      grid_options:
+        columns: 12
+    - type: custom:mushroom-template-card
+      entity: input_text.derniere_alerte_fuite_d_eau
+      icon: mdi:water-alert
+      primary: Fuite d’eau
+      secondary: '{% set s = states(entity) %}{% if ''|'' in s %}{% set p = s.split(''|'') %}le {{ p[0].split('' '')[0] }} à {{ p[0].split('' '')[1] }} · {{ p[1] }}{% else %}aucune alerte{% endif %}'
+      color: '{{ ''blue'' if ''|'' in states(entity) else ''green'' }}'
+      multiline_secondary: true
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+      grid_options:
+        columns: 12
+    type: grid
+  title: Alertes
+  type: sections

@@ -86,9 +86,10 @@ Tip: with Zigbee2MQTT, turn on **availability** (Settings > Availability). A bat
 
 ## 3. Custom cards
 
-1. Copy `www/alarme-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` and `www/journal-fiable.js` to `/config/www/` (File editor add-on or Samba).
+1. Copy `www/alarme-moderne.js`, `www/alertes-moderne.js`, `www/gros-bouton.js`, `www/carte-si-url.js` and `www/journal-fiable.js` to `/config/www/` (File editor add-on or Samba).
 2. Settings > Dashboards > ⋮ > Resources > Add:
    - `/local/alarme-moderne.js` (JavaScript module)
+   - `/local/alertes-moderne.js` (JavaScript module)
    - `/local/gros-bouton.js` (JavaScript module)
    - `/local/carte-si-url.js` (JavaScript module)
    - `/local/journal-fiable.js` (JavaScript module)
@@ -125,6 +126,18 @@ The card lists every open `binary_sensor.*_contact`. If your sensors use another
 
 **`custom:journal-fiable`** (reliable logbook): `card` (a `logbook` card). Wraps the Logbook so it does not stay empty in the mobile app (see Troubleshooting). Put `grid_options` on the wrapper, not on the logbook card.
 
+**`custom:alertes-derniere`** (latest alert) and **`custom:alertes-historique`** (history) (`www/alertes-moderne.js`, alerts dashboard)
+
+| Option (alias) | Default | Purpose |
+|---|---|---|
+| `types` | intrusion, smoke, water leak | List of `{ entite, nom, icone, couleur }` (aliases `entity, name, icon, color`), one per alert type (`input_text` helpers) |
+| `alarme` (`alarm`) | `alarm_control_panel.alarmo` | (latest) Banner pulses during an alarm in progress |
+| `en_cours` (`active`) | `[]` | (latest) Sensors whose "on" state means an alert is happening now (smoke, leak) |
+| `recent_heures` (`recent_hours`) | `24` | (latest) How long the banner keeps the colour of the last alert |
+| `jours` (`days`) | `10` | (history) Days read back from HA's history |
+| `ignorer` (`ignore`) | `^TEST` | Alert texts to hide (regular expression) |
+| `langue` (`lang`) | user language | `fr` or `en` |
+
 ## 4. Helpers
 
 Create them in Settings > Devices & services > Helpers, with the names from `config/helpers.yaml`:
@@ -133,6 +146,7 @@ Create them in Settings > Devices & services > Helpers, with the names from `con
 - `input_text.alarme_mode_refuse`
 - `timer.alarme_forcage_armement_possible`: 2 min
 - `timer.sirenes_exterieures_armees_personne_vue`: 3 min
+- `input_text.derniere_alerte_intrusion`, `input_text.derniere_alerte_fumee` (smoke), `input_text.derniere_alerte_fuite_d_eau` (water leak): max 255 characters (alerts dashboard)
 
 ## 5. Automations
 
@@ -143,12 +157,13 @@ In `config/automations.yaml`:
 | 1 | Close shutters | Away or Night → every shutter closes |
 | 2 | Indoor sirens | Alarm triggered → sirens on, then off |
 | 3 | Force on 2nd try | Home refused → asking again within 2 min arms anyway and closes the affected shutters |
-| 4 | Notifications | Trigger (critical alert) and refused arming, saying what is open |
+| 4 | Notifications | Trigger (critical alert, stored for the alerts dashboard) and refused arming, saying what is open |
 | 5 | Voice announcements | "You have 60 seconds to leave", etc.; at Night: "do not open any door or window" (French texts, translate them) |
 | 6 | End Night mode in the morning | Disarms at 7:00, when a shutter starts opening, or on motion between 6:00 and 7:00, silently |
 | 7 | Outdoor siren | Armed only during an alarm, or for 3 min after a camera saw a person in Away |
 | 8 | HomeBase follows the alarm | Away/Home → away, Night → custom2, Disarmed → schedule |
 | 9 | Displayed camera mode | Keeps "Schedule" displayed when the HomeBase changes by itself |
+| 10 | Smoke or water leak | Critical alert 24/7, even when disarmed; stored for the alerts dashboard |
 
 Adapt in each block: entity_ids, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, the `tts.*` voice.
 
@@ -171,9 +186,36 @@ No Eufy cameras? Any camera Home Assistant supports will do (Reolink, Tapo, ONVI
 
 1. Settings > Dashboards > Add dashboard > "New dashboard from scratch". Name it e.g. "Alarme", URL `alarme-maison`.
 2. Open it, ⋮ > Edit, then ⋮ > Raw configuration editor, paste `dashboards/alarme.yaml`, save.
-3. Same for `volets.yaml` and `centre-de-controle.yaml` (URL `centre-de-controle`).
+3. Same for `volets.yaml`, `alertes.yaml` (URL `alertes-maison`) and `centre-de-controle.yaml` (URL `centre-de-controle`).
 4. Optional: theme `themes/alarme.yaml` so built-in alarm controls use the same colours.
 5. To make it the start page: in Settings > Dashboards, open the dashboard settings and pick the option that makes it the default (depending on your HA version this applies to the device, the account, or everyone). Each user's profile can also choose their start dashboard.
+
+### Alerts dashboard
+
+This is the dashboard a tap on an alert notification opens (`url` / `clickAction`: `/alertes-maison/alertes` in automations 4 and 10). It has two cards:
+
+1. `custom:alertes-derniere`: a big banner (latest alert, or green "All quiet") and one tile per alert type.
+2. `custom:alertes-historique`: the list of alerts of the last days, grouped by day.
+
+**Where the data comes from**
+
+```
+Alarm triggered ──► automation 4 ──► notification + input_text.derniere_alerte_intrusion
+Smoke / leak    ──► automation 10 ─► notification + input_text.derniere_alerte_fumee / _fuite_d_eau
+                                                        │
+                   value "31/12/2026 17:40|Front door"
+                                                        │
+             ┌──────────────────────────────────────────┴─────────────────────┐
+   current value (kept with no limit)                past values (HA recorder, 10 days)
+             │                                                                │
+   banner + tiles (alertes-derniere)                   history (alertes-historique)
+```
+
+- **Format**: `DD/MM/YYYY HH:MM|text`. The text is what caused it: the open sensors for an intrusion (Alarmo's `open_sensors` attribute), the detector name for smoke and leaks.
+- **Latest alert**: the helper's current value, kept across restarts with no time limit.
+- **History**: the card asks Home Assistant (`history/history_during_period`) for the values the 3 helpers took over the last `jours` days. The recorder keeps 10 days by default; for more, raise `purge_keep_days` in the `recorder:` configuration and the card's `jours` option. The card reloads on each new alert and when the app comes back to the foreground (same precaution as for the logbook).
+- **Clearing an alert** (a test, say): Settings > Helpers > the helper > empty value. It leaves the banner; in the history it stays until purged, unless its text starts with "TEST" (`ignorer` option).
+- **Adding an alert type** (gas, freezer…): one more `input_text` helper, one `input_text.set_value` line in the automation that alerts, and one line in `types` of both cards.
 
 ### Control centre
 

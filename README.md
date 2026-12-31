@@ -49,11 +49,11 @@ Le [guide](docs/guide.fr.md#1-le-matériel-à-acheter) détaille quoi choisir.
 | **Capteurs d'ouverture** | Portes, fenêtres, portes-fenêtres, baies vitrées | Zigbee |
 | **Détecteurs de mouvement** | Présence dans la maison (Absent et Partiel) | Zigbee |
 | **Sirènes** | Intérieures pendant une alarme ; extérieure à radar armée seulement si une *personne* est vue | Zigbee, sirène solaire |
-| **Notifications** | Alerte critique sur le téléphone, armement refusé avec ce qui est ouvert | Appli Home Assistant |
+| **Notifications** | Alerte critique sur le téléphone, armement refusé avec ce qui est ouvert ; un appui ouvre le tableau des alertes | Appli Home Assistant |
 | **Caméras extérieures** | Suivent l'alarme, détectent les personnes | Eufy + HomeBase via un pont (voir plus bas) ; autres caméras possibles |
 | *Option* **Volets roulants** | Se ferment tout seuls en Absent et en Nuit ; leur ouverture le matin arrête le mode Nuit | Modules Zigbee pour volets |
 | *Option* **Annonces vocales** | Délai de sortie, désarmement, ce qui est ouvert | Barre de son, enceinte (DLNA, Cast…) |
-| *Option* **Fumée et fuites** | Affichées sur le tableau, alerte téléphone, hors alarme | Zigbee |
+| *Option* **Fumée et fuites** | Affichées sur le tableau, alerte critique 24 h/24, hors alarme, et dans l'historique des alertes | Zigbee |
 
 ## Les tableaux de bord
 
@@ -98,7 +98,23 @@ Le tableau de tous les jours, en 3 blocs : **Alarme**, **Caméras**, **Capteurs*
 
 L'historique des 48 dernières heures : armements, désarmements, déclenchements, et chaque porte ou fenêtre ouverte puis fermée. Les détecteurs de mouvement en sont exclus, sinon ils noient tout le reste. La carte `journal-fiable` évite que le journal reste vide dans l'appli mobile ([dépannage](docs/guide.fr.md#9-dépannage)).
 
-### 5. Centre de contrôle
+### 5. Tableau des alertes
+
+| Sur ordinateur (exemple fictif) | Sur téléphone |
+|---|---|
+| ![Tableau Alertes](captures/alertes-ordinateur.jpg) | ![Alertes sur téléphone](captures/alertes-telephone.jpg) |
+
+Un tableau à part, celui qu'ouvre un appui sur une notification d'alerte. Il répond à deux questions : « que s'est-il passé ? » et « quand ? ».
+
+- **Bandeau de la dernière alerte** : rouge pour une intrusion, orange pour de la fumée, bleu pour une fuite d'eau, avec le détail (quelle porte, quel détecteur), la date et « il y a 47 min ». Il reste coloré 24 h, puis repasse au vert « Tout est calme ». Pendant une alarme en cours, ou si un détecteur de fumée ou de fuite est encore actif, il clignote.
+- **Dernière alerte de chaque type** : intrusion, fumée, fuite d'eau, chacune avec sa date et son détail, ou « Aucune alerte » en vert.
+- **Historique** : toutes les alertes des 10 derniers jours, regroupées par jour (Aujourd'hui, Hier, puis la date).
+
+**Comment ça marche** : à chaque alerte, l'automatisation qui envoie la notification écrit aussi une ligne `31/12/2026 17:40|Porte d'entrée` dans une entrée texte, une par type (`input_text.derniere_alerte_intrusion`, `_fumee`, `_fuite_d_eau`). La dernière alerte de chaque type reste donc gardée **sans limite de durée**, même après un redémarrage. L'historique, lui, relit les valeurs passées de ces entrées dans l'historique de Home Assistant (l'enregistreur), qui les garde 10 jours par défaut (`purge_keep_days`). Rien d'autre à installer : pas de base de données, pas d'intégration. Les essais dont le texte commence par « TEST » sont masqués. Le détail est dans le [guide](docs/guide.fr.md#le-tableau-des-alertes).
+
+L'ancienne version, sans carte perso (markdown + Mushroom, sans historique), est gardée dans `dashboards/alertes-v1.yaml`.
+
+### 6. Centre de contrôle
 
 ![Centre de contrôle](captures/centre-de-controle.jpg)
 
@@ -121,9 +137,9 @@ Le pont se connecte avec un **compte Eufy secondaire**, invité par le compte pr
 
 | Dossier | Contenu |
 |---|---|
-| `www/` | Cartes perso : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `gros-bouton.js`, `carte-si-url.js`, `journal-fiable.js` |
-| `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `volets.yaml`, `centre-de-controle.yaml` |
-| `config/` | `automations.yaml` (9 automatisations), `helpers.yaml`, `secrets.example.yaml` |
+| `www/` | Cartes perso : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `gros-bouton.js`, `carte-si-url.js`, `journal-fiable.js` |
+| `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `volets.yaml`, `centre-de-controle.yaml` |
+| `config/` | `automations.yaml` (10 automatisations), `helpers.yaml`, `secrets.example.yaml` |
 | `themes/` | `alarme.yaml` : mêmes couleurs partout |
 | `plans/` | `plan-exemple.svg`, un plan fictif pour le Centre de contrôle |
 | `docs/` | Guide pas à pas ([français](docs/guide.fr.md), [English](docs/guide.en.md)) |

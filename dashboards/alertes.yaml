@@ -1,0 +1,48 @@
+# Tableau « Alertes » (version 2, moderne) — même style que le tableau Alarme
+# "Alerts" dashboard (version 2, modern) — same look as the Alarm dashboard
+#
+# FR : un tableau séparé où arrivent les notifications d'alerte (intrusion, fumée, fuite d'eau).
+#      Créez un tableau vide d'adresse « alertes-maison », ⋮ > Modifier > ⋮ > Éditeur de
+#      configuration brute, collez ce fichier. Les notifications ouvrent /alertes-maison/alertes.
+# EN : a separate dashboard that alert notifications open (intrusion, smoke, water leak).
+#      Create an empty dashboard at "alertes-maison", ⋮ > Edit > ⋮ > Raw configuration editor,
+#      paste this file. Notifications open /alertes-maison/alertes.
+#
+# Prérequis / requirements: www/alertes-moderne.js (resource, module), the 3 input_text of
+# config/helpers.yaml, automations 4 and 10 of config/automations.yaml (they fill the helpers).
+# No Mushroom needed. Older, card-free version: dashboards/alertes-v1.yaml.
+
+views:
+  - title: Alertes
+    path: alertes
+    icon: mdi:bell-alert
+    type: sections
+    max_columns: 2
+    sections:
+      # Bandeau de la dernière alerte + une vignette par type
+      # Latest-alert banner + one tile per type
+      - type: grid
+        cards:
+          - type: custom:alertes-derniere
+            alarme: alarm_control_panel.alarmo
+            # Ces capteurs « on » = alerte en cours (bandeau orange qui pulse)
+            # These sensors "on" = alert happening now (pulsing orange banner)
+            en_cours:
+              - binary_sensor.fumee_cuisine_smoke
+              - binary_sensor.fuite_cuisine_water_leak
+            # Facultatif, valeurs par défaut / optional, defaults:
+            # recent_heures: 24          # bandeau coloré pendant 24 h après une alerte
+            # ignorer: "^TEST"           # textes d'alerte masqués (essais)
+            # types:
+            #   - { entite: input_text.derniere_alerte_intrusion, nom: Intrusion, icone: mdi:shield-alert, couleur: "#ef4444" }
+            #   - { entite: input_text.derniere_alerte_fumee, nom: Fumée, icone: mdi:fire-alert, couleur: "#f97316" }
+            #   - { entite: input_text.derniere_alerte_fuite_d_eau, nom: Fuite d’eau, icone: mdi:water-alert, couleur: "#3b82f6" }
+            grid_options: { columns: full }
+
+      # Historique, lu dans l'historique de Home Assistant (10 jours par défaut)
+      # History, read from Home Assistant's recorder (10 days by default)
+      - type: grid
+        cards:
+          - type: custom:alertes-historique
+            jours: 10
+            grid_options: { columns: full }

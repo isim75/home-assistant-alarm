@@ -51,11 +51,11 @@ The [guide](docs/guide.en.md#1-what-to-buy) explains what to choose.
 | **Contact sensors** | Doors, windows, French windows, sliding doors | Zigbee |
 | **Motion sensors** | Presence inside (Away and Home) | Zigbee |
 | **Sirens** | Indoor during an alarm; outdoor radar siren armed only when a *person* is seen | Zigbee, solar siren |
-| **Notifications** | Critical alert on the phone, refused arming with what is open | Home Assistant app |
+| **Notifications** | Critical alert on the phone, refused arming with what is open; a tap opens the alerts dashboard | Home Assistant app |
 | **Outdoor cameras** | Follow the alarm, detect people | Eufy + HomeBase through a bridge (see below); other cameras work too |
 | *Optional* **Roller shutters** | Close on their own in Away and Night; opening one in the morning ends Night mode | Zigbee shutter modules |
 | *Optional* **Voice announcements** | Exit delay, disarming, what is open | Soundbar or smart speaker (DLNA, Cast…) |
-| *Optional* **Smoke and leaks** | Shown on the dashboard, phone alert, outside the alarm | Zigbee |
+| *Optional* **Smoke and leaks** | Shown on the dashboard, critical phone alert 24/7, outside the alarm, and in the alert history | Zigbee |
 
 ## The dashboards
 
@@ -100,7 +100,23 @@ The everyday dashboard, in 3 blocks: **Alarm**, **Cameras**, **Sensors**. On a p
 
 The last 48 hours: arming, disarming, triggers, and every door or window opened and closed. Motion sensors are left out, otherwise they drown everything else. The `journal-fiable` card keeps the log from staying empty in the mobile app ([troubleshooting](docs/guide.en.md#9-troubleshooting)).
 
-### 5. Control centre
+### 5. Alerts dashboard
+
+| Desktop (fictional example) | Phone |
+|---|---|
+| ![Alerts dashboard](captures/alertes-ordinateur.jpg) | ![Alerts on a phone](captures/alertes-telephone.jpg) |
+
+A separate dashboard, the one a tap on an alert notification opens. It answers two questions: "what happened?" and "when?".
+
+- **Latest-alert banner**: red for an intrusion, orange for smoke, blue for a water leak, with the detail (which door, which detector), the date and "47 min ago". It stays coloured for 24 h, then goes back to green "All quiet". During an alarm in progress, or while a smoke or leak detector is still on, it pulses.
+- **Latest alert of each type**: intrusion, smoke, water leak, each with its date and detail, or a green "No alert".
+- **History**: every alert of the last 10 days, grouped by day (Today, Yesterday, then the date).
+
+**How it works**: on each alert, the automation that sends the notification also writes a line `31/12/2026 17:40|Front door` into a text helper, one per type (`input_text.derniere_alerte_intrusion`, `_fumee` = smoke, `_fuite_d_eau` = water leak). So the latest alert of each type is kept **with no time limit**, even across restarts. The history reads the past values of those helpers from Home Assistant's recorder, which keeps them 10 days by default (`purge_keep_days`). Nothing else to install: no database, no integration. Test alerts whose text starts with "TEST" are hidden. Details in the [guide](docs/guide.en.md#alerts-dashboard).
+
+The previous version, with no custom card (markdown + Mushroom, no history), is kept in `dashboards/alertes-v1.yaml`.
+
+### 6. Control centre
 
 ![Control centre](captures/centre-de-controle.en.jpg)
 
@@ -123,9 +139,9 @@ The bridge logs in with a **secondary Eufy account** invited by the main one. It
 
 | Folder | Content |
 |---|---|
-| `www/` | Custom cards: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `gros-bouton.js` (button card), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook) |
-| `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `volets.yaml` (shutters), `centre-de-controle.yaml` (control centre) |
-| `config/` | `automations.yaml` (9 automations), `helpers.yaml`, `secrets.example.yaml` |
+| `www/` | Custom cards: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `gros-bouton.js` (button card), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard) |
+| `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `volets.yaml` (shutters), `centre-de-controle.yaml` (control centre) |
+| `config/` | `automations.yaml` (10 automations), `helpers.yaml`, `secrets.example.yaml` |
 | `themes/` | `alarme.yaml`: the same colours everywhere |
 | `plans/` | `plan-exemple.svg`, a fictional floor plan |
 | `docs/` | Step-by-step guide ([English](docs/guide.en.md), [français](docs/guide.fr.md)) |

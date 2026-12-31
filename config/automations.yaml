@@ -108,13 +108,20 @@
     - choose:
         - conditions: [{ condition: trigger, id: declenchee }]
           sequence:
+            # Mémorise l'alerte pour le tableau Alertes / stores the alert for the Alerts dashboard
+            - action: input_text.set_value
+              continue_on_error: true
+              target: { entity_id: input_text.derniere_alerte_intrusion }
+              data:
+                value: >-
+                  {% set s = state_attr('alarm_control_panel.alarmo','open_sensors') or {} %}{{ now().strftime('%d/%m/%Y %H:%M') }}|{{ s.keys() | map('state_attr','friendly_name') | join(', ') if s else 'capteur inconnu' }}
             - action: notify.mobile_app_mon_telephone
               data:
                 title: "🚨 Alarme déclenchée"
                 message: "{{ state_attr('alarm_control_panel.alarmo', 'open_sensors') or 'Intrusion détectée' }}"
                 data:
-                  url: /alarme-maison/alarme          # iOS
-                  clickAction: /alarme-maison/alarme  # Android
+                  url: /alertes-maison/alertes          # iOS : ouvre le tableau Alertes / opens the Alerts dashboard
+                  clickAction: /alertes-maison/alertes  # Android
                   push: { sound: { name: default, critical: 1, volume: 1.0 } }
         - conditions: [{ condition: trigger, id: refus }]
           sequence:
@@ -308,4 +315,41 @@
                   {% elif reel == 'custom1' %}custom1
                   {% elif reel in ['away','custom2'] %}{{ 'schedule' if affiche == 'schedule' else reel }}
                   {% else %}schedule{% endif %}
+  mode: queued
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 10. Fumée ou fuite d'eau : alerte critique 24 h/24, indépendante de l'alarme
+#     Smoke or water leak: critical alert 24/7, independent of the alarm
+#     Mémorise aussi l'alerte pour le tableau Alertes / also stores it for the Alerts dashboard
+- id: securite_fumee_fuite
+  alias: Sécurité – alerte fumée ou fuite d'eau
+  triggers:
+    - trigger: state
+      entity_id: [binary_sensor.fumee_cuisine_smoke]
+      to: "on"
+      id: fumee
+    - trigger: state
+      entity_id: [binary_sensor.fuite_cuisine_water_leak]
+      to: "on"
+      id: fuite
+  variables:
+    nom: "{{ trigger.to_state.name }}"
+    titre: "{{ '🔥 FUMÉE détectée' if trigger.id == 'fumee' else '💧 FUITE D’EAU détectée' }}"
+  actions:
+    - action: input_text.set_value
+      continue_on_error: true
+      target:
+        entity_id: "{{ 'input_text.derniere_alerte_fumee' if trigger.id == 'fumee' else 'input_text.derniere_alerte_fuite_d_eau' }}"
+      data:
+        value: "{{ now().strftime('%d/%m/%Y %H:%M') }}|{{ nom }}"
+    # Un bloc par téléphone à prévenir / one block per phone to alert
+    - action: notify.mobile_app_mon_telephone
+      continue_on_error: true
+      data:
+        title: "{{ titre }}"
+        message: "{{ nom }} à {{ now().strftime('%H:%M') }}"
+        data:
+          url: /alertes-maison/alertes
+          clickAction: /alertes-maison/alertes
+          push: { sound: { name: default, critical: 1, volume: 1.0 } }
   mode: queued
