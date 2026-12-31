@@ -1,0 +1,74 @@
+# Tableau « Volets » — même style que les tableaux Alarme et Alertes
+# "Shutters" dashboard — same look as the Alarm and Alerts dashboards
+#
+# FR : un bandeau (combien de volets ouverts ou fermés, lever et coucher du soleil, Tout ouvrir /
+#      Tout fermer) puis une carte par pièce (▲ ■ ▼ pour chaque volet ; la pastille de la pièce ouvre
+#      ou ferme toute la pièce). Créez un tableau vide d'adresse « volets-maison », ⋮ > Modifier >
+#      ⋮ > Éditeur de configuration brute, collez ce fichier, puis mettez vos entités cover.*.
+# EN : a banner (how many shutters are open or closed, sunrise and sunset, Open all / Close all)
+#      then one card per room (▲ ■ ▼ for each shutter; the room badge opens or closes the whole room).
+#      Create an empty dashboard at "volets-maison", ⋮ > Edit > ⋮ > Raw configuration editor,
+#      paste this file, then put your own cover.* entities.
+#
+# Prérequis / requirements: www/volets-moderne.js (included in dist/alarm-home-assistant.js),
+# the built-in "Sun" integration (sensor.sun_next_rising / sensor.sun_next_setting).
+# No Mushroom needed. English labels: add « langue: en » (or leave it out to follow the user's language)
+# and write the room and shutter names in English.
+
+views:
+  - title: Volets
+    path: volets
+    icon: mdi:roller-shade
+    type: sections
+    max_columns: 3
+    sections:
+      # Bandeau + Tout ouvrir / Tout fermer : mettez ici TOUS les volets de la maison
+      # Banner + Open all / Close all: list EVERY shutter of the house here
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:volets-etat
+            volets:
+              - cover.volet_salon
+              - cover.volet_baie_vitree_salon
+              - cover.volet_cuisine
+              - cover.volet_chambre_1
+              - cover.volet_chambre_2
+            # Facultatif, valeurs par défaut / optional, defaults:
+            # lever: sensor.sun_next_rising
+            # coucher: sensor.sun_next_setting
+            # langue: fr
+            grid_options: { columns: full }
+
+      # Une carte par pièce / one card per room
+      - type: grid
+        cards:
+          - type: custom:volets-piece
+            nom: Salon
+            icone: mdi:sofa
+            volets:
+              - { entite: cover.volet_salon, nom: Fenêtre }
+              - { entite: cover.volet_baie_vitree_salon, nom: Baie vitrée }
+
+      - type: grid
+        cards:
+          - type: custom:volets-piece
+            nom: Cuisine
+            icone: mdi:silverware-fork-knife
+            volets:
+              - { entite: cover.volet_cuisine, nom: Porte-fenêtre }
+
+      # Deux petites pièces peuvent partager une colonne
+      # Two small rooms can share a column
+      - type: grid
+        cards:
+          - type: custom:volets-piece
+            nom: Chambre 1
+            icone: mdi:bed
+            volets:
+              - { entite: cover.volet_chambre_1, nom: Fenêtre }
+          - type: custom:volets-piece
+            nom: Chambre 2
+            icone: mdi:bed
+            volets:
+              - { entite: cover.volet_chambre_2, nom: Fenêtre }

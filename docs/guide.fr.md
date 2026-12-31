@@ -27,7 +27,7 @@ Pour une maison de taille moyenne, comptez environ : 1 clé Zigbee, 10 à 25 dé
 
 ### Pour aller plus loin
 
-- **Modules de volets roulants** Zigbee : les volets se ferment en Absent et en Nuit, et leur ouverture le matin arrête le mode Nuit.
+- **Modules de volets roulants** Zigbee : les volets se ferment en Absent et en Nuit, et leur ouverture le matin arrête le mode Nuit. Le tableau Volets les pilote tous ([section 7](#le-tableau-des-volets)).
 - **Détecteurs de fumée et de fuite** Zigbee : alerte critique sur le téléphone, même alarme désarmée.
 - **Une enceinte ou une barre de son** reconnue par Home Assistant (DLNA, Cast…) pour les annonces vocales.
 
@@ -123,6 +123,16 @@ La carte liste tous les `binary_sensor.*_contact` ouverts. Si vos capteurs ont u
 | `ignorer` | `^TEST` | Textes d'alerte à masquer (expression régulière) |
 | `langue` | langue de l'utilisateur | `fr` ou `en` |
 
+**`custom:volets-etat`** et **`custom:volets-piece`** (`www/volets-moderne.js`, tableau des volets)
+
+| Option | Carte | Défaut | Rôle |
+|---|---|---|---|
+| `volets` | état | obligatoire | Tous les volets de la maison (`cover.*`), pour le bandeau et Tout ouvrir / Tout fermer |
+| `lever`, `coucher` | état | `sensor.sun_next_rising`, `sensor.sun_next_setting` | Heures du soleil (intégration Soleil, présente par défaut) |
+| `nom`, `icone` | pièce | « Pièce », `mdi:home` | Nom et icône de la pièce |
+| `volets` | pièce | obligatoire | Volets de la pièce : liste d'entités, ou de `{ entite, nom }` pour un nom court (« Fenêtre », « Baie vitrée ») |
+| `langue` | les deux | langue de l'utilisateur | `fr` ou `en` |
+
 ## 4. Les entrées (helpers)
 
 **Le plus rapide : le package.** `config/packages/alarme.yaml` réunit en un seul fichier toutes les entrées et les automatisations. Copiez-le dans `/config/packages/`, ajoutez dans `configuration.yaml` :
@@ -180,7 +190,7 @@ Pas de caméras Eufy ? Toute caméra reconnue par Home Assistant convient (Reoli
 
 1. Paramètres > Tableaux de bord > Ajouter un tableau de bord > « Nouveau tableau de bord à partir de zéro ». Nommez-le par exemple « Alarme », adresse `alarme-maison`.
 2. Ouvrez-le, ⋮ > Modifier, puis ⋮ > Éditeur de configuration brute, collez `dashboards/alarme.yaml`, enregistrez.
-3. Faites de même pour `alertes.yaml` (adresse `alertes-maison`) et `centre-de-controle.yaml` (adresse `centre-de-controle`).
+3. Faites de même pour `alertes.yaml` (adresse `alertes-maison`), `centre-de-controle.yaml` (adresse `centre-de-controle`) et, si vous avez des volets roulants, `volets.yaml` (adresse `volets-maison`).
 4. Facultatif : thème `themes/alarme.yaml` pour que les boutons natifs d'alarme aient les mêmes couleurs.
 5. Pour en faire le tableau d'accueil : dans Paramètres > Tableaux de bord, ouvrez les réglages du tableau et choisissez l'option qui en fait le tableau par défaut (selon la version de HA, ce réglage vaut pour l'appareil, le compte, ou tout le monde). Le profil de chaque utilisateur peut aussi choisir son tableau d'accueil.
 
@@ -237,6 +247,18 @@ Tout se fait en 3 étapes, à partir du plan de **votre** maison.
 **Adaptation à l'écran** : les positions sont en pourcentages de l'image, donc le plan et ses pastilles restent justes sur téléphone, tablette et ordinateur. Pour un écran très large, faites une 2e version du plan plus large et affichez-la avec une condition d'écran (`conditional` + `screen`).
 
 Ne publiez pas le plan réel de votre maison avec l'emplacement des caméras : les captures de ce dépôt montrent une maison fictive.
+
+### Le tableau des volets
+
+`dashboards/volets.yaml` : un bandeau `custom:volets-etat` sur toute la largeur, puis une carte `custom:volets-piece` par pièce, rangées en 3 colonnes sur ordinateur (une seule sur téléphone).
+
+1. Dans le bandeau, listez **tous** vos volets sous `volets:` : c'est ce que commandent Tout ouvrir et Tout fermer, et ce que compte le bandeau.
+2. Faites une carte par pièce avec ses volets. Donnez-leur un nom court (`nom: Fenêtre`) : le nom de la pièce est déjà en titre. Deux petites pièces peuvent partager une colonne (deux cartes dans la même section).
+3. Les heures du soleil viennent de l'intégration **Soleil**, installée d'office. Sans elle, le bandeau affiche « – ».
+
+Ce que montre chaque volet : Ouvert, Fermé, Ouvert à 50 % (si le module donne sa position), Ouverture… / Fermeture… pendant un mouvement, Ne répond pas s'il est hors ligne (boutons désactivés). La flèche qui ne sert à rien est grisée.
+
+Il n'y a pas de confirmation sur Tout ouvrir / Tout fermer : un volet se rouvre aussi vite qu'il se ferme. Le tableau ne remplace pas les automatisations : la fermeture en Absent et en Nuit (automatisation 1) et la fin du mode Nuit à l'ouverture d'un volet (automatisation 6) continuent de marcher.
 
 ## 8. Ce que l'expérience a appris
 

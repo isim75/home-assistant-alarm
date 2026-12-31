@@ -29,7 +29,7 @@ Why **Zigbee**: sensors last 1 to 2 years on a coin cell, keep working when the 
 
 | Hardware | What it adds |
 |---|---|
-| **Roller shutter modules** | Shutters close on their own when you leave or at night |
+| **Roller shutter modules** | Shutters close on their own when you leave or at night, and a Shutters dashboard controls them all |
 | **Smoke and water leak sensors** | Phone alert, 24/7 |
 | **Speaker or soundbar** | Voice announcements: "You have 60 seconds to leave", "Alarm disarmed" |
 
@@ -119,6 +119,21 @@ The previous version, with no custom card (markdown + Mushroom, no history), is 
 
 The floor plan with **a live dot for every device**: doors and windows, shutters, motion, smoke, leaks, sirens, cameras, soundbar. Tap a dot for details. On top: alarm and camera status, date, and a button to the Alarm dashboard (which then shows a "Back" button). The plan is your own house (the screenshot shows a fictional one). Give a picture of your plan to Claude to redraw it as a vector plan, then place your sensors and cameras with the `tools/plan/placer-pastilles.html` page, which generates the code ([guide](docs/guide.en.md#control-centre-your-floor-plan-with-badges)).
 
+### 7. Shutters dashboard
+
+| On a computer (fictional house) | On a phone |
+|---|---|
+| ![Shutters dashboard](captures/volets-ordinateur.en.jpg) | ![Shutters on a phone](captures/volets-telephone.en.jpg) |
+
+Going further, if you have motorised roller shutters: one dashboard to control them all, in the same style as the Alarm dashboard. Purple for night (closed), yellow for day (open), in soft tints.
+
+- **Banner**: how many shutters are open or closed ("All shutters are closed", "3 open, 2 closed"), sunrise and sunset times. It pulses while a shutter moves.
+- **Open all / Close all**: two big buttons for the whole house, and "Stop all" while something moves.
+- **One card per room**: each shutter with its state (Open, Closed, 50 % open, Not responding) and since when, and its ▲ ■ ▼ buttons. The useless arrow is greyed out (▲ on a shutter that is already open). Tap the name for the shutter's details.
+- **The room badge is a button**: if everything is closed it opens the room, otherwise it closes it.
+
+The `volets-etat` and `volets-piece` cards are in the same file as the others (`dist/alarm-home-assistant.js`), in French and English. Ready-to-paste example: `dashboards/volets.yaml` ([guide](docs/guide.en.md#shutters-dashboard)). Closing the shutters automatically in Away and Night is still done by automation 1.
+
 ## Cameras: Eufy, or anything else
 
 **Eufy (this setup)**: Eufy SoloCam cameras paired with a HomeBase 3. Home Assistant talks to them through a **Eufy bridge**:
@@ -137,8 +152,8 @@ The bridge logs in with a **secondary Eufy account** invited by the main one. It
 | Folder | Content |
 |---|---|
 | `dist/` | `alarm-home-assistant.js`: every card in one file, installable from the Marketplace (`hacs.json`) |
-| `www/` | Card sources: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard) |
-| `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `centre-de-controle.yaml` (control centre) |
+| `www/` | Card sources: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard), `volets-moderne.js` (shutters dashboard) |
+| `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `centre-de-controle.yaml` (control centre), `volets.yaml` (shutters) |
 | `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `helpers.yaml`, `secrets.example.yaml` |
 | `themes/` | `alarme.yaml`: the same colours everywhere |
 | `tools/plan/` | Control centre tools: `placer-pastilles.html` (place sensors and cameras on your plan, generates the YAML), `dessiner-plan.py` (example vector plan) |

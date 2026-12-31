@@ -27,7 +27,7 @@ Pourquoi **Zigbee** : les capteurs tiennent 1 à 2 ans sur une pile bouton, fonc
 
 | Matériel | Ce que ça ajoute |
 |---|---|
-| **Modules de volets roulants** | Les volets se ferment tout seuls quand on part ou la nuit |
+| **Modules de volets roulants** | Les volets se ferment tout seuls quand on part ou la nuit, et un tableau Volets les pilote tous |
 | **Détecteurs de fumée et de fuite d'eau** | Alerte sur le téléphone, 24 h/24 |
 | **Enceinte ou barre de son** | Annonces vocales : « Vous avez 60 secondes pour sortir », « Alarme désactivée » |
 
@@ -117,6 +117,21 @@ L'ancienne version, sans carte perso (markdown + Mushroom, sans historique), est
 
 Le plan de la maison, avec **une pastille en direct pour chaque appareil** : portes et fenêtres, volets, mouvements, fumée, fuites, sirènes, caméras, barre de son. Un appui sur une pastille ouvre le détail. En haut : l'état de l'alarme et des caméras, la date, et un bouton vers le tableau Alarme (qui affiche alors un bouton « Retour »). Le plan est celui de votre maison (la capture montre une maison fictive). Donnez une photo de votre plan à Claude pour qu'il le redessine en vectoriel, puis placez vos capteurs et caméras avec la page `tools/plan/placer-pastilles.html`, qui génère le code ([guide](docs/guide.fr.md#le-centre-de-contrôle--votre-plan-avec-les-pastilles)).
 
+### 7. Tableau des volets
+
+| Sur ordinateur (maison fictive) | Sur téléphone |
+|---|---|
+| ![Tableau Volets](captures/volets-ordinateur.jpg) | ![Volets sur téléphone](captures/volets-telephone.jpg) |
+
+Pour aller plus loin, si vous avez des volets roulants motorisés : un tableau pour les piloter tous, dans le même style que le tableau Alarme. Violet pour la nuit (fermé), jaune pour le jour (ouvert), en teintes douces.
+
+- **Bandeau** : combien de volets sont ouverts ou fermés (« Tous les volets sont fermés », « 3 ouverts, 2 fermés »), l'heure du lever et du coucher du soleil. Il pulse quand un volet bouge.
+- **Tout ouvrir / Tout fermer** : deux grands boutons pour toute la maison, et « Tout arrêter » pendant un mouvement.
+- **Une carte par pièce** : chaque volet avec son état (Ouvert, Fermé, Ouvert à 50 %, Ne répond pas) et depuis quand, et ses boutons ▲ ■ ▼. La flèche inutile est grisée (▲ sur un volet déjà ouvert). Un appui sur le nom ouvre le détail du volet.
+- **La pastille de la pièce est un bouton** : si tout est fermé, elle ouvre la pièce, sinon elle la ferme.
+
+Les cartes `volets-etat` et `volets-piece` sont dans le même fichier que les autres (`dist/alarm-home-assistant.js`), en français et en anglais. Exemple prêt à coller : `dashboards/volets.yaml` ([guide](docs/guide.fr.md#le-tableau-des-volets)). La fermeture automatique en Absent et en Nuit reste faite par l'automatisation 1.
+
 ## Les caméras : Eufy, ou d'autres
 
 **Eufy (configuration de l'exemple)** : caméras Eufy SoloCam reliées à une HomeBase 3. Home Assistant leur parle par un **pont Eufy** :
@@ -135,8 +150,8 @@ Le pont se connecte avec un **compte Eufy secondaire**, invité par le compte pr
 | Dossier | Contenu |
 |---|---|
 | `dist/` | `alarm-home-assistant.js` : toutes les cartes en un seul fichier, installable par le Marketplace (`hacs.json`) |
-| `www/` | Sources des cartes : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `carte-si-url.js`, `journal-fiable.js` |
-| `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `centre-de-controle.yaml` |
+| `www/` | Sources des cartes : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `volets-moderne.js` (tableau des volets), `carte-si-url.js`, `journal-fiable.js` |
+| `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `centre-de-controle.yaml`, `volets.yaml` |
 | `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `helpers.yaml`, `secrets.example.yaml` |
 | `themes/` | `alarme.yaml` : mêmes couleurs partout |
 | `tools/plan/` | Outils du Centre de contrôle : `placer-pastilles.html` (placer capteurs et caméras sur votre plan, génère le YAML), `dessiner-plan.py` (plan vectoriel d'exemple) |

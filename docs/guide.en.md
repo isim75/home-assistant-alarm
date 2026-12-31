@@ -45,7 +45,7 @@ For an average house, plan roughly: 1 Zigbee stick, 10 to 25 contact sensors, 2 
 
 ### Going further
 
-- **Zigbee roller-shutter modules**: shutters close in Away and Night, and opening one in the morning ends Night mode.
+- **Zigbee roller-shutter modules**: shutters close in Away and Night, and opening one in the morning ends Night mode. The Shutters dashboard controls them all ([section 7](#shutters-dashboard)).
 - **Zigbee smoke and leak sensors**: critical phone alert, even when the alarm is off.
 - **A speaker or soundbar** supported by Home Assistant (DLNA, Cast…) for voice announcements.
 
@@ -141,6 +141,16 @@ The card lists every open `binary_sensor.*_contact`. If your sensors use another
 | `ignorer` (`ignore`) | `^TEST` | Alert texts to hide (regular expression) |
 | `langue` (`lang`) | user language | `fr` or `en` |
 
+**`custom:volets-etat`** (banner) and **`custom:volets-piece`** (room) (`www/volets-moderne.js`, shutters dashboard)
+
+| Option (alias) | Card | Default | Purpose |
+|---|---|---|---|
+| `volets` (`shutters`) | banner | required | Every shutter of the house (`cover.*`), for the banner and Open all / Close all |
+| `lever`, `coucher` (`sunrise`, `sunset`) | banner | `sensor.sun_next_rising`, `sensor.sun_next_setting` | Sun times (Sun integration, there by default) |
+| `nom`, `icone` (`name`, `icon`) | room | "Room", `mdi:home` | Room name and icon |
+| `volets` (`shutters`) | room | required | The room's shutters: list of entities, or of `{ entite, nom }` (aliases `entity, name`) for a short name ("Window", "Sliding door") |
+| `langue` (`lang`) | both | user language | `fr` or `en` |
+
 ## 4. Helpers
 
 **The fastest way: the package.** `config/packages/alarme.yaml` holds every helper and automation in one file. Copy it to `/config/packages/`, add to `configuration.yaml`:
@@ -198,7 +208,7 @@ No Eufy cameras? Any camera Home Assistant supports will do (Reolink, Tapo, ONVI
 
 1. Settings > Dashboards > Add dashboard > "New dashboard from scratch". Name it e.g. "Alarme", URL `alarme-maison`.
 2. Open it, ⋮ > Edit, then ⋮ > Raw configuration editor, paste `dashboards/alarme.yaml`, save.
-3. Same for `alertes.yaml` (URL `alertes-maison`) and `centre-de-controle.yaml` (URL `centre-de-controle`).
+3. Same for `alertes.yaml` (URL `alertes-maison`), `centre-de-controle.yaml` (URL `centre-de-controle`) and, if you have roller shutters, `volets.yaml` (URL `volets-maison`).
 4. Optional: theme `themes/alarme.yaml` so built-in alarm controls use the same colours.
 5. To make it the start page: in Settings > Dashboards, open the dashboard settings and pick the option that makes it the default (depending on your HA version this applies to the device, the account, or everyone). Each user's profile can also choose their start dashboard.
 
@@ -255,6 +265,18 @@ It takes 3 steps, starting from the plan of **your** house.
 **Screen sizes**: positions are percentages of the image, so the plan and its badges stay right on a phone, a tablet and a computer. For a very wide screen, make a wider second version of the plan and show it with a screen condition (`conditional` + `screen`).
 
 Do not publish your real floor plan with the camera positions: the screenshots in this repository show a fictional house.
+
+### Shutters dashboard
+
+`dashboards/volets.yaml`: a full-width `custom:volets-etat` banner, then one `custom:volets-piece` card per room, in 3 columns on a computer (one on a phone).
+
+1. In the banner, list **every** shutter under `volets:` (alias `shutters:`): that is what Open all and Close all control, and what the banner counts.
+2. Make one card per room with its shutters. Give them a short name (`nom: Window`): the room name is already the title. Two small rooms can share a column (two cards in the same section).
+3. Sun times come from the built-in **Sun** integration. Without it, the banner shows "–".
+
+What each shutter shows: Open, Closed, 50 % open (when the module reports its position), Opening… / Closing… while moving, Not responding when offline (buttons disabled). The useless arrow is greyed out.
+
+There is no confirmation on Open all / Close all: a shutter reopens as fast as it closes. The dashboard does not replace the automations: closing in Away and Night (automation 1) and ending Night mode when a shutter opens (automation 6) keep working.
 
 ## 8. Lessons learned
 
