@@ -29,7 +29,9 @@ const VM_STYLE_BASE = `
 `;
 const VM_JAUNE = "#f59e0b", VM_JAUNE_CLAIR = "#fde047", VM_VIOLET = "#7c3aed";
 // Teintes douces pour les volets (lignes, pastilles, bandeau)
-const VM_DOUX_OUVERT = "#b08a3e", VM_DOUX_FERME = "#7d6bb8", VM_DOUX_MIXTE = "#8f78a8";
+const VM_DOUX_OUVERT = "#fbb41f", VM_DOUX_FERME = "#9469f5", VM_DOUX_MIXTE = "#fbb41f";
+// Bandeau : mêmes teintes que les boutons, en un peu plus clair
+const VM_FOND_OUVERT = "linear-gradient(135deg, #fde676 0%, #f9b233 100%)", VM_FOND_FERME = "linear-gradient(135deg, #9d75f7 0%, #6d35cf 100%)";
 const VM_ICONES = { ferme: "mdi:window-shutter", ouvert: "mdi:window-shutter-open", mi: "mdi:window-shutter-open",
   monte: "mdi:window-shutter-open", descend: "mdi:window-shutter", hs: "mdi:window-shutter-alert" };
 
@@ -147,16 +149,16 @@ class VoletsEtat extends HTMLElement {
     const ouverts = n(["ouvert", "mi"]), fermes = n(["ferme"]), bougent = n(["monte", "descend"]), hs = n(["hs"]);
     const total = etats.length;
     let E;
-    if (bougent) E = { fond: "linear-gradient(135deg, #a8854a 0%, #6b5b9a 100%)", icone: "mdi:swap-vertical-bold",
+    if (bougent) E = { fond: ouverts || etats.some((e) => e.cle === "monte") ? VM_FOND_OUVERT : VM_FOND_FERME, clair: ouverts > 0 || etats.some((e) => e.cle === "monte"), icone: "mdi:swap-vertical-bold",
       titre: T.bougent[0], sous: T.bougent[1](bougent), pulse: true };
-    else if (fermes === total - hs && fermes > 0) E = { fond: "linear-gradient(135deg, #5f528c 0%, #342b52 100%)",
+    else if (fermes === total - hs && fermes > 0) E = { fond: VM_FOND_FERME,
       icone: "mdi:weather-night", titre: T.tous_fermes[0], sous: T.tous_fermes[1] };
-    else if (ouverts === total - hs && ouverts > 0) E = { fond: "linear-gradient(135deg, #e6d3a3 0%, #c9a45e 100%)",
+    else if (ouverts === total - hs && ouverts > 0) E = { fond: VM_FOND_OUVERT,
       icone: "mdi:weather-sunny", titre: T.tous_ouverts[0], sous: T.tous_ouverts[1], clair: true };
-    else E = { fond: "linear-gradient(135deg, #b8975a 0%, #7d6b9e 60%, #5a4d84 100%)", icone: "mdi:weather-sunset",
+    else E = { fond: ouverts ? VM_FOND_OUVERT : VM_FOND_FERME, clair: ouverts > 0, icone: "mdi:weather-sunset",
       titre: T.mixte[0](ouverts, fermes), sous: T.mixte[1] };
     if (hs) E.sous += T.ne_repond(hs);
-    const txt = E.clair ? "#3b2a0a" : "#fff";
+    const txt = E.clair ? "#422006" : "#fff";
 
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `<style>${VM_STYLE_BASE}
