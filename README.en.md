@@ -65,6 +65,15 @@ The [guide](docs/guide.en.md#1-what-to-buy) explains what to choose.
 | *Optional* **Keypad and badges** | Arm, disarm with a code or an RFID badge, SOS button | Zigbee keypad with RFID reader |
 | *Optional* **Lock, gate, garage** | Locked and closed in Away, alert if opened while armed | Smart lock, Zigbee relay, garage-door module |
 
+## Setting up Alarmo, in pictures
+
+Modes and delays, sensor list, one sensor's settings and codes. The [guide](docs/guide.en.md#alarmo-in-pictures) walks through each screen.
+
+<a href="captures/config/alarmo-modes.en.jpg"><img src="captures/config/alarmo-modes.en.jpg" alt="Modes and delays" width="400" valign="top"></a>
+<a href="captures/config/alarmo-capteur.en.jpg"><img src="captures/config/alarmo-capteur.en.jpg" alt="Sensor settings" width="400" valign="top"></a>
+<a href="captures/config/alarmo-capteurs.en.jpg"><img src="captures/config/alarmo-capteurs.en.jpg" alt="Sensor list" width="400" valign="top"></a>
+<a href="captures/config/alarmo-codes.en.jpg"><img src="captures/config/alarmo-codes.en.jpg" alt="Codes and users" width="400" valign="top"></a>
+
 ## The dashboards
 
 ### 1. Alarm dashboard

@@ -63,6 +63,15 @@ Le [guide](docs/guide.fr.md#1-le-matériel-à-acheter) détaille quoi choisir.
 | *Option* **Clavier et badges** | Armer, désarmer avec un code ou un badge RFID, bouton SOS | Clavier Zigbee avec lecteur RFID |
 | *Option* **Serrure, portail, garage** | Verrouillage et fermeture en Absent, alerte s'ils s'ouvrent alarme armée | Serrure connectée, relais Zigbee, module de porte de garage |
 
+## La configuration d'Alarmo en images
+
+Modes et délais, liste des capteurs, réglages d'un capteur et codes. Le [guide](docs/guide.fr.md#alarmo-en-images) explique chaque écran.
+
+<a href="captures/config/alarmo-modes.jpg"><img src="captures/config/alarmo-modes.jpg" alt="Modes et délais" width="400" valign="top"></a>
+<a href="captures/config/alarmo-capteur.jpg"><img src="captures/config/alarmo-capteur.jpg" alt="Réglages d'un capteur" width="400" valign="top"></a>
+<a href="captures/config/alarmo-capteurs.jpg"><img src="captures/config/alarmo-capteurs.jpg" alt="Liste des capteurs" width="400" valign="top"></a>
+<a href="captures/config/alarmo-codes.jpg"><img src="captures/config/alarmo-codes.jpg" alt="Codes et utilisateurs" width="400" valign="top"></a>
+
 ## Les tableaux de bord
 
 ### 1. Tableau Alarme
