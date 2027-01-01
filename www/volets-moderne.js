@@ -10,8 +10,8 @@
 //                          une carte par pièce, chaque volet avec son état, depuis quand, et ▲ ■ ▼ ;
 //                          la pastille de la pièce est un bouton (tout fermé → ouvre la pièce, sinon la ferme)
 //
-// Colours: purple = night (closed), yellow = morning (open). Soft tints, only the 2 big buttons are bright.
-// Couleurs : violet = nuit (fermé), jaune = réveil (ouvert). Teintes douces, seuls les 2 gros boutons sont vifs.
+// Colours: purple = night (closed), orange = morning (open). Soft tints, only the 2 big buttons are bright.
+// Couleurs : violet = nuit (fermé), orange = réveil (ouvert). Teintes douces, seuls les 2 gros boutons sont vifs.
 //
 // Options
 //   volets-etat : volets (list of cover entities, required), lever (default sensor.sun_next_rising),
@@ -27,11 +27,11 @@ const VM_STYLE_BASE = `
   * { box-sizing: border-box; }
   ha-icon { display: inline-flex; }
 `;
-const VM_JAUNE = "#f59e0b", VM_JAUNE_CLAIR = "#fde047", VM_VIOLET = "#7c3aed";
+const VM_JAUNE = "#f59e0b", VM_JAUNE_CLAIR = "#fde047", VM_VIOLET = "#5e5ce6";
 // Teintes douces pour les volets (lignes, pastilles, bandeau)
-const VM_DOUX_OUVERT = "#fbb41f", VM_DOUX_FERME = "#9469f5", VM_DOUX_MIXTE = "#fbb41f";
+const VM_DOUX_OUVERT = "#fb923c", VM_DOUX_FERME = "#7d7bf7", VM_DOUX_MIXTE = "#fb923c";
 // Bandeau : mêmes teintes que les boutons, en un peu plus clair
-const VM_FOND_OUVERT = "linear-gradient(135deg, #fde676 0%, #f9b233 100%)", VM_FOND_FERME = "linear-gradient(135deg, #9d75f7 0%, #6d35cf 100%)";
+const VM_FOND_OUVERT = "linear-gradient(135deg, #f5ab66 0%, #e5823c 100%)", VM_FOND_FERME = "linear-gradient(135deg, #6f6dd6 0%, #4644ad 100%)";
 const VM_ICONES = { ferme: "mdi:window-shutter", ouvert: "mdi:window-shutter-open", mi: "mdi:window-shutter-open",
   monte: "mdi:window-shutter-open", descend: "mdi:window-shutter", hs: "mdi:window-shutter-alert" };
 
@@ -158,7 +158,7 @@ class VoletsEtat extends HTMLElement {
     else E = { fond: ouverts ? VM_FOND_OUVERT : VM_FOND_FERME, clair: ouverts > 0, icone: "mdi:weather-sunset",
       titre: T.mixte[0](ouverts, fermes), sous: T.mixte[1] };
     if (hs) E.sous += T.ne_repond(hs);
-    const txt = E.clair ? "#422006" : "#fff";
+    const txt = E.clair ? "#431a03" : "#fff";
 
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `<style>${VM_STYLE_BASE}
@@ -189,8 +189,8 @@ class VoletsEtat extends HTMLElement {
       .bt .ib ha-icon { --mdc-icon-size: 28px; }
       .bt .n { font-size: 18px; font-weight: 800; line-height: 1.1; }
       .bt .s { font-size: 13px; opacity: .9; margin-top: 2px; }
-      .bt.reveil { background: linear-gradient(135deg, ${VM_JAUNE_CLAIR} 0%, ${VM_JAUNE} 100%); color: #422006; box-shadow: 0 3px 10px ${VM_JAUNE}33; }
-      .bt.nuit { background: linear-gradient(135deg, #8b5cf6 0%, #5b21b6 100%); box-shadow: 0 3px 10px ${VM_VIOLET}33; }
+      .bt.reveil { background: linear-gradient(135deg, #ffb45e 0%, #f57c1f 100%); color: #431a03; box-shadow: 0 3px 10px #f57c1f33; }
+      .bt.nuit { background: linear-gradient(135deg, #6b69ee 0%, #4441c4 100%); box-shadow: 0 3px 10px ${VM_VIOLET}33; }
       .bt.stop { grid-column: 1 / -1; justify-content: center; background: rgba(127,127,127,.14); color: var(--primary-text-color); padding: 12px; }
       .msg { grid-column: 1 / -1; text-align: center; font-weight: 700; font-size: 15px; color: var(--primary-text-color); padding: 2px 0 0; }
       @media (max-width: 420px) { .titre { font-size: 23px; } .bt { flex-direction: column; text-align: center; gap: 8px; } .bt .n { font-size: 17px; } }

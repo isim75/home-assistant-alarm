@@ -131,7 +131,7 @@ Le plan de la maison, avec **une pastille en direct pour chaque appareil** : por
 |---|---|
 | ![Tableau Volets](captures/volets-ordinateur.jpg) | ![Volets sur téléphone](captures/volets-telephone.jpg) |
 
-Pour aller plus loin, si vous avez des volets roulants motorisés : un tableau pour les piloter tous, dans le même style que le tableau Alarme. Violet pour la nuit (fermé), jaune pour le jour (ouvert), en teintes douces.
+Pour aller plus loin, si vous avez des volets roulants motorisés : un tableau pour les piloter tous, dans le même style que le tableau Alarme. Violet pour la nuit (fermé), orange pour le jour (ouvert), en teintes douces.
 
 - **Bandeau** : combien de volets sont ouverts ou fermés (« Tous les volets sont fermés », « 3 ouverts, 2 fermés »), l'heure du lever et du coucher du soleil. Il pulse quand un volet bouge.
 - **Tout ouvrir / Tout fermer** : deux grands boutons pour toute la maison, et « Tout arrêter » pendant un mouvement.

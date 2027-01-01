@@ -133,7 +133,7 @@ The floor plan with **a live dot for every device**: doors and windows, shutters
 |---|---|
 | ![Shutters dashboard](captures/volets-ordinateur.en.jpg) | ![Shutters on a phone](captures/volets-telephone.en.jpg) |
 
-Going further, if you have motorised roller shutters: one dashboard to control them all, in the same style as the Alarm dashboard. Purple for night (closed), yellow for day (open), in soft tints.
+Going further, if you have motorised roller shutters: one dashboard to control them all, in the same style as the Alarm dashboard. Purple for night (closed), orange for day (open), in soft tints.
 
 - **Banner**: how many shutters are open or closed ("All shutters are closed", "3 open, 2 closed"), sunrise and sunset times. It pulses while a shutter moves.
 - **Open all / Close all**: two big buttons for the whole house, and "Stop all" while something moves.
