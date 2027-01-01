@@ -86,10 +86,36 @@ Tip: with Zigbee2MQTT, turn on **availability** (Settings > Availability). A bat
 | Windows, French windows, sliding doors | Window | Away, Home, Night | No (immediate) |
 | Motion sensors | Motion | Away, Home | No, except the hallway one |
 
-   - The **hallway motion sensor** sees the person leaving. Tick "Allow open while arming" (`allow_open`) and give it the exit and entry delays like the front door, otherwise arming is refused.
+   - The **hallway motion sensor** sees the person leaving. Tick "Allow open initially" (`allow_open`) and give it the exit and entry delays like the front door, otherwise arming is refused.
    - A **garden shed door** too far from the mesh can be disabled without deleting it (no modes).
    - The outdoor sirens' radars are **not** Alarmo sensors: they see animals.
 5. **User**: create a user with a code, required **only to disarm**. Arming is one tap. You can create one user per person (each with their own code, and the logbook says who disarmed); an RFID badge is also a user "code" ([section 8](#8-advanced-hardware)).
+
+### Alarmo in pictures
+
+The screenshots come from a demo Home Assistant running the fictional house. Alarmo opens from the sidebar.
+
+**1. Modes and delays** (*General* tab > *Modes*, then expand each mode): enable Away, Home and Night, with a 1 min exit delay, 1 min entry delay and 3 min trigger time.
+
+<img src="../captures/config/alarmo-modes.en.jpg" alt="Modes and delays" width="600">
+
+**2. The sensor list** (*Sensors* tab): add your sensors and check each one's modes. Motion sensors are left out of Night.
+
+<img src="../captures/config/alarmo-capteurs.en.jpg" alt="Sensor list" width="600">
+
+**3. One sensor in detail**: click a row, then *Advanced settings*. Here the front door, type "Door", with exit and entry delays.
+
+<img src="../captures/config/alarmo-capteur.en.jpg" alt="Front door settings" width="600">
+
+**4. The code** (*Codes* tab): a code required only to disarm, *Pincode* format, then one user per person.
+
+<img src="../captures/config/alarmo-codes.en.jpg" alt="Codes and users" width="600">
+
+An RFID badge is a user like any other, allowed to disarm only:
+
+<img src="../captures/config/alarmo-badge.en.jpg" alt=""Badge bleu" (blue badge) user" width="600">
+
+> **The area name gives the entity id.** The examples use `alarm_control_panel.alarmo` (the area keeps its original name "Alarmo"). If you rename the area "House", the entity becomes `alarm_control_panel.house`: replace it everywhere in the automations and dashboards, otherwise Home Assistant shows "Unknown entity".
 
 ### Alarmo states
 
@@ -113,9 +139,9 @@ In Alarmo, **Sensors** tab, each sensor has these options:
 |---|---|---|
 | Use exit delay | The sensor may be open during the exit delay | Front door, garage door, hallway motion sensor |
 | Use entry delay | Opened while armed: entry delay instead of an immediate trigger | Same sensors |
-| Allow open while arming (`allow_open`) | Arming is not refused if the sensor is already open or active | Hallway motion sensor only |
-| Always on | Triggers even when disarmed | For a tamper sensor (`*_tamper`) or a panic button, not for a door |
-| Arm on close | Arms as soon as the door closes during the exit delay | Not used |
+| Allow open initially (`allow_open`) | Arming is not refused if the sensor is already open or active | Hallway motion sensor only |
+| Always on | Triggers even when disarmed. Alarmo uses it with the "Tamper" and "Environmental" types | For a tamper sensor (`*_tamper`), not for a door |
+| Arm after closing | Arms as soon as the door closes during the exit delay | Not used |
 | Trigger when unavailable | A sensor that drops off the network triggers the alarm | Not used: a Zigbee sensor dropping out would sound for nothing. Prefer a notification when a sensor stays unavailable for 30 min |
 
 **General** tab: the **trigger time** (180 s) is how long the `triggered` state lasts, hence the indoor sirens. Then Alarmo goes back to armed (or disarms if you tick "Disarm after triggering"). A sensor left open does not retrigger in a loop.
@@ -134,6 +160,10 @@ Since Home Assistant 2026.11, the former HACS is built into Home Assistant as th
 1. Copy `dist/alarm-home-assistant.js` to `/config/www/`.
 2. Settings > Dashboards > ⋮ > Resources > Add: `/local/alarm-home-assistant.js` (JavaScript module).
 3. Reload the page (clear the browser cache if needed).
+
+The resource shows in *Settings > Dashboards > ⋮ > Resources*:
+
+<img src="../captures/config/ha-ressources.en.jpg" alt="The JavaScript resource" width="600">
 
 The readable source of each card is in `www/`. After a change, `python3 tools/build.py` rebuilds `dist/alarm-home-assistant.js`.
 
@@ -208,6 +238,10 @@ replace the fictional house's entities with yours, then restart. You can then sk
 - `timer.sirenes_exterieures_armees_personne_vue`: 3 min
 - `input_text.derniere_alerte_intrusion`, `input_text.derniere_alerte_fumee` (smoke), `input_text.derniere_alerte_fuite_d_eau` (water leak): max 255 characters (alerts dashboard)
 
+Once created, they look like this in *Settings > Devices & services > Helpers*:
+
+<img src="../captures/config/ha-entrees.en.jpg" alt="The helpers" width="600">
+
 ## 5. Automations
 
 In `config/automations.yaml`:
@@ -226,6 +260,36 @@ In `config/automations.yaml`:
 | 10 | Smoke or water leak | Critical alert 24/7, even when disarmed; stored for the alerts dashboard |
 
 Adapt in each block: entity_ids, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, the `tts.*` voice.
+
+### Installing the automations
+
+**Recommended: the package** (section 4). Nothing to paste one by one, and `!secret` works.
+
+**Otherwise, one by one**: *Settings > Automations & scenes > Create automation > Create new automation > ⋮ > Edit in YAML*, paste one block **without its leading dash**, then save.
+
+> **Beware of `!secret`.** Do not paste the `code: !secret alarmo_code` line into `automations.yaml` or into the editor: Home Assistant's editor cannot read it, and **every** automation in that file then shows "error 500" when opened. Use the package, or replace the line with your code (and never publish that file).
+
+Once installed, you should see all 10 automations enabled:
+
+<img src="../captures/config/ha-automatisations.en.jpg" alt="The 10 automations" width="800">
+
+### Each automation in detail
+
+| # | Trigger | Condition | Actions | Adapt |
+|---|---|---|---|---|
+| 1 Shutters | Alarm `armed_away` or `armed_night` | none | `cover.close_cover` | Shutter list |
+| 2 Sirens | Alarm enters or leaves `triggered` | none | `siren.turn_on` or `siren.turn_off` | Siren list |
+| 3 Forcing | `alarmo_failed_to_arm` event (open sensor) | 2nd try in Home within 2 min | `alarmo.arm` with `force: true`, closes the shutters of ignored openings | Sensor → shutter table |
+| 4 Notifications | `triggered`, or arming refused | none | Stores the alert, critical notification | `notify.mobile_app_*` |
+| 5 Announcements | Each state change and the refusal | none | Volume then `tts.speak` | Speaker, voice, sentences, durations |
+| 6 Morning | 7:00, a shutter opening, motion | Night mode; motion only 6:00–7:00 | Mutes announcements, `alarmo.disarm`, unmutes | Times, shutters, sensors, code |
+| 7 Outdoor siren | Person seen, alarm change, startup, every 5 min | Person counts in Away only | `select.select_option` arm / disarm | "Person" sensor, siren |
+| 8 and 9 Cameras | Alarm or camera mode change | none | HomeBase mode, displayed mode | Eufy only |
+| 10 Smoke and leaks | Sensor turns `on` | none, even when disarmed | Stores, critical notification | Sensors, phones |
+
+The sirens (automation 2) in the editor:
+
+<img src="../captures/config/ha-sirenes.en.jpg" alt="Siren automation" width="600">
 
 ### Sirens: how they go off
 
@@ -284,6 +348,36 @@ Example for an Echo, instead of the `tts.speak` action of automation 5:
 Several speakers: list them in `media_player_entity_id` (same protocol), or duplicate the action. Avoid a bedroom speaker for night announcements.
 
 The disarm code (#6) comes from `secrets.yaml`: copy `config/secrets.example.yaml` to `/config/secrets.yaml` with your code. `!secret` only works in YAML files; if you create the automation in the visual editor you will have to type the code there, and never publish that automation.
+
+
+The announcement automation in the editor, with its 6 triggers:
+
+<img src="../captures/config/ha-annonces.en.jpg" alt="Announcement automation" width="600">
+
+First test the voice on its own in *Developer tools > Actions* (YAML mode):
+
+<img src="../captures/config/ha-tester-voix.en.jpg" alt="Testing tts.speak" width="600">
+
+### The "Panic" script
+
+It turns the sirens on and sends a critical alert, from a keypad's SOS button or a dashboard button. Copy [`config/scripts.yaml`](../config/scripts.yaml), or create it in *Settings > Automations & scenes > Scripts*:
+
+<img src="../captures/config/ha-script-panique.en.jpg" alt="Panic script" width="600">
+
+It does not stop by itself: disarming only silences the sirens if the alarm was triggered. Keep a `siren.turn_off` button at hand.
+
+### Home Assistant settings to do
+
+| Where | What | Why |
+|---|---|---|
+| `configuration.yaml` | `homeassistant: packages: !include_dir_named packages` | For the package (section 4) |
+| `secrets.yaml` | `alarmo_code: "…"` | Automatic morning disarm |
+| *Settings > Devices & services* | Add **Alarmo** and a voice (**Google Translate**, Piper…) | Provides `tts.*` |
+| Mobile app on the phone | Signed in to your Home Assistant, notifications allowed (critical alerts on iPhone) | Provides `notify.mobile_app_*`; the name depends on the phone |
+| *Settings > Areas* | One area per sensor | Readable dashboards and lists |
+| `recorder:` (optional) | `purge_keep_days` | Keep alert history beyond 10 days |
+
+After any YAML change: *Developer tools > YAML > Check configuration*, then restart.
 
 ## 6. Cameras
 

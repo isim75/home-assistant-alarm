@@ -1,0 +1,18 @@
+# Script « Panique » / "Panic" script
+# FR : à copier dans /config/scripts.yaml, ou à recréer dans Paramètres > Automatisations > Scripts.
+#      Branchez-le sur le bouton SOS du clavier (guide, section 8).
+# EN : copy into /config/scripts.yaml, or rebuild it in Settings > Automations > Scripts.
+#      Wire it to the keypad's SOS button (guide, section 8).
+panique:
+  alias: Panique
+  icon: mdi:alarm-light
+  sequence:
+    - action: siren.turn_on
+      target:
+        entity_id: [siren.sirene_salon, siren.sirene_couloir]
+    - action: notify.mobile_app_mon_telephone
+      data:
+        title: "🆘 Bouton panique"
+        message: "Le bouton SOS a été pressé."
+        data: { push: { sound: { name: default, critical: 1, volume: 1.0 } } }
+  mode: single

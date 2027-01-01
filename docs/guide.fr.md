@@ -68,10 +68,36 @@ Astuce : avec Zigbee2MQTT, activez la **disponibilité** (Paramètres > Disponib
 | Fenêtres, portes-fenêtres, baies | Fenêtre | Absent, Partiel, Nuit | Non (immédiat) |
 | Détecteurs de présence | Mouvement | Absent, Partiel | Non, sauf celui de l'entrée |
 
-   - Le **détecteur de l'entrée** voit la personne qui sort. Cochez « Autoriser ouvert à l'armement » (`allow_open`) et donnez-lui les délais de sortie et d'entrée, comme la porte. Sinon l'armement est refusé.
+   - Le **détecteur de l'entrée** voit la personne qui sort. Cochez « Autoriser l'ouverture lors de l'activation » (`allow_open`) et donnez-lui les délais de sortie et d'entrée, comme la porte. Sinon l'armement est refusé.
    - Une **porte d'abri de jardin** trop loin du réseau peut être désactivée sans être supprimée (modes vides).
    - Les radars des sirènes extérieures **ne sont pas** des capteurs Alarmo : ils voient les animaux.
 5. **Utilisateur** : créez un utilisateur avec un code, exigé **seulement pour désarmer**. Armer se fait d'un appui. Vous pouvez créer un utilisateur par personne (chacun son code, le journal dit qui a désarmé) ; un badge RFID est lui aussi un « code » d'utilisateur ([section 8](#8-matériel-avancé)).
+
+### Alarmo en images
+
+Les captures viennent d'un Home Assistant de démonstration avec la maison fictive. Alarmo s'ouvre dans la barre latérale.
+
+**1. Les modes et les délais** (onglet *Généraux* > *Modes*, puis dépliez chaque mode) : activez Absent (« absence »), Partiel (« présence ») et Nuit, avec 1 min pour sortir, 1 min pour entrer et 3 min de déclenchement.
+
+<img src="../captures/config/alarmo-modes.jpg" alt="Réglage des modes et délais" width="600">
+
+**2. La liste des capteurs** (onglet *Capteurs*) : ajoutez vos détecteurs et vérifiez les modes de chacun. En Nuit, les détecteurs de mouvement sont décochés.
+
+<img src="../captures/config/alarmo-capteurs.jpg" alt="Liste des capteurs" width="600">
+
+**3. Un capteur en détail** : cliquez sur une ligne, puis sur *Paramètres avancés*. Ici la porte d'entrée, de type « Porte », avec les délais de sortie et d'entrée.
+
+<img src="../captures/config/alarmo-capteur.jpg" alt="Réglages de la porte d'entrée" width="600">
+
+**4. Le code** (onglet *Codes*) : un code pour désarmer seulement, format *Pincode*, puis un utilisateur par personne.
+
+<img src="../captures/config/alarmo-codes.jpg" alt="Codes et utilisateurs" width="600">
+
+Un badge RFID est un utilisateur comme les autres, qui peut seulement désarmer :
+
+<img src="../captures/config/alarmo-badge.jpg" alt="Utilisateur « Badge bleu »" width="600">
+
+> **Nom de la zone = nom de l'entité.** Les exemples utilisent `alarm_control_panel.alarmo` (la zone garde son nom d'origine « Alarmo »). Si vous renommez la zone « Maison », l'entité devient `alarm_control_panel.maison` : remplacez-la partout dans les automatisations et les tableaux, sinon Home Assistant affiche « Entité inconnue ».
 
 ### Les états d'Alarmo
 
@@ -95,10 +121,10 @@ Dans Alarmo, onglet **Capteurs**, chaque capteur a ces options :
 |---|---|---|
 | Utiliser le délai de sortie | Le capteur peut être ouvert pendant le délai de sortie | Porte d'entrée, porte du garage, détecteur de l'entrée |
 | Utiliser le délai d'entrée | Ouvert alors que l'alarme est armée : délai d'entrée au lieu d'un déclenchement immédiat | Mêmes capteurs |
-| Autoriser ouvert à l'armement (`allow_open`) | L'armement n'est pas refusé si le capteur est déjà ouvert ou actif | Détecteur de l'entrée seulement |
-| Toujours actif | Déclenche même alarme désarmée | Pour un détecteur d'arrachement (`*_tamper`) ou un bouton panique, pas pour une porte |
-| Armer à la fermeture | Arme dès que la porte se referme pendant le délai de sortie | Non utilisé |
-| Déclencher si indisponible | Un capteur qui disparaît du réseau déclenche l'alarme | Non utilisé : un capteur Zigbee qui décroche ferait sonner pour rien. Préférez une notification quand un capteur reste indisponible 30 min |
+| Autoriser l'ouverture lors de l'activation (`allow_open`) | L'armement n'est pas refusé si le capteur est déjà ouvert ou actif | Détecteur de l'entrée seulement |
+| Toujours en service | Déclenche même alarme désarmée. Alarmo l'applique avec les types « Effraction » et « Environnemental » | Pour un détecteur d'arrachement (`*_tamper`), pas pour une porte |
+| Activer après fermeture | Arme dès que la porte se referme pendant le délai de sortie | Non utilisé |
+| Déclenchement lorsqu'il n'est pas disponible | Un capteur qui disparaît du réseau déclenche l'alarme | Non utilisé : un capteur Zigbee qui décroche ferait sonner pour rien. Préférez une notification quand un capteur reste indisponible 30 min |
 
 Onglet **Général** : la **durée de déclenchement** (180 s) est la durée de l'état `triggered`, donc des sirènes intérieures. Ensuite, Alarmo revient au mode armé (ou se désarme si vous cochez « Désarmer après déclenchement »). Un capteur resté ouvert ne redéclenche pas en boucle.
 
@@ -116,6 +142,10 @@ Depuis Home Assistant 2026.11, l'ancien HACS est intégré à Home Assistant sou
 1. Copiez `dist/alarm-home-assistant.js` dans `/config/www/`.
 2. Paramètres > Tableaux de bord > ⋮ > Ressources > Ajouter : `/local/alarm-home-assistant.js` (module JavaScript).
 3. Rechargez la page (videz le cache du navigateur si besoin).
+
+La ressource apparaît dans *Paramètres > Tableaux de bord > ⋮ > Ressources* :
+
+<img src="../captures/config/ha-ressources.jpg" alt="La ressource JavaScript" width="600">
 
 Les sources lisibles de chaque carte sont dans `www/`. Après une modification, `python3 tools/build.py` refait `dist/alarm-home-assistant.js`.
 
@@ -190,6 +220,10 @@ remplacez les entités de la maison fictive par les vôtres, puis redémarrez. V
 - `timer.sirenes_exterieures_armees_personne_vue` : 3 min
 - `input_text.derniere_alerte_intrusion`, `input_text.derniere_alerte_fumee`, `input_text.derniere_alerte_fuite_d_eau` : 255 caractères max (tableau des alertes)
 
+Une fois créées, elles apparaissent ainsi dans *Paramètres > Appareils et services > Entrées* :
+
+<img src="../captures/config/ha-entrees.jpg" alt="Les entrées créées" width="600">
+
 ## 5. Les automatisations
 
 Dans `config/automations.yaml` :
@@ -208,6 +242,36 @@ Dans `config/automations.yaml` :
 | 10 | Fumée ou fuite d'eau | Alerte critique 24 h/24, même alarme désarmée ; mémorisée pour le tableau des alertes |
 
 À adapter dans chaque bloc : les entity_id, `notify.mobile_app_mon_telephone`, `media_player.barre_de_son`, la voix `tts.*`.
+
+### Installer les automatisations
+
+**Conseillé : le package** (section 4). Rien à coller un par un, et `!secret` fonctionne.
+
+**Sinon, une par une** : *Paramètres > Automatisations et scènes > Créer une automatisation > Créer une nouvelle automatisation > ⋮ > Modifier en YAML*, collez un bloc **sans son tiret de tête**, puis enregistrez.
+
+> **Attention à `!secret`.** Ne collez pas la ligne `code: !secret alarmo_code` dans `automations.yaml` ou dans l'éditeur : l'éditeur de Home Assistant ne sait pas la lire, et **toutes** les automatisations de ce fichier affichent alors « Erreur lors du chargement de l'automatisation (500) ». Utilisez le package, ou remplacez la ligne par votre code (et ne publiez jamais ce fichier).
+
+Après installation, vous devez voir les 10 automatisations activées :
+
+<img src="../captures/config/ha-automatisations.jpg" alt="Les 10 automatisations" width="800">
+
+### Chaque automatisation en détail
+
+| N° | Déclencheur | Condition | Actions | À adapter |
+|---|---|---|---|---|
+| 1 Volets | Alarme `armed_away` ou `armed_night` | aucune | `cover.close_cover` | Liste des volets |
+| 2 Sirènes | Alarme passe à `triggered`, ou en sort | aucune | `siren.turn_on` ou `siren.turn_off` | Liste des sirènes |
+| 3 Forçage | Événement `alarmo_failed_to_arm` (capteur ouvert) | 2e essai en Partiel dans les 2 min | `alarmo.arm` avec `force: true`, ferme les volets des ouvertures ignorées | Table capteur → volet |
+| 4 Notifications | `triggered`, ou armement refusé | aucune | Mémorise l'alerte, notification critique | `notify.mobile_app_*` |
+| 5 Annonces | Chaque changement d'état et le refus | aucune | Volume puis `tts.speak` | Enceinte, voix, phrases, durées |
+| 6 Matin | 7 h, un volet qui s'ouvre, une présence | Mode Nuit ; présence entre 6 h et 7 h seulement | Coupe les annonces, `alarmo.disarm`, les rallume | Heures, volets, détecteurs, code |
+| 7 Sirène extérieure | Personne vue, changement d'alarme, démarrage, toutes les 5 min | Personne comptée en Absent seulement | `select.select_option` arm / disarm | Capteur « personne », sirène |
+| 8 et 9 Caméras | Changement d'alarme ou de mode caméras | aucune | Mode de la HomeBase, mode affiché | Seulement avec Eufy |
+| 10 Fumée et fuites | Détecteur à `on` | aucune, même désarmée | Mémorise, notification critique | Détecteurs, téléphones |
+
+Les sirènes (automatisation 2), vues dans l'éditeur :
+
+<img src="../captures/config/ha-sirenes.jpg" alt="Automatisation des sirènes" width="600">
 
 ### Les sirènes : comment elles se déclenchent
 
@@ -266,6 +330,36 @@ Exemple pour une Echo, à la place de l'action `tts.speak` de l'automatisation 5
 Plusieurs enceintes : listez-les dans `media_player_entity_id` (même protocole), ou dupliquez l'action. Évitez une enceinte dans une chambre pour les annonces de nuit.
 
 Le code de désarmement (n° 6) vient de `secrets.yaml` : copiez `config/secrets.example.yaml` dans `/config/secrets.yaml` avec votre code. `!secret` ne marche que dans les fichiers YAML ; si vous créez l'automatisation dans l'éditeur visuel, il faudra y écrire le code, et ne jamais publier cette automatisation.
+
+
+L'automatisation des annonces dans l'éditeur, avec ses 6 déclencheurs :
+
+<img src="../captures/config/ha-annonces.jpg" alt="Automatisation des annonces" width="600">
+
+Testez d'abord la voix seule dans *Outils de développement > Actions* (mode YAML) :
+
+<img src="../captures/config/ha-tester-voix.jpg" alt="Tester tts.speak" width="600">
+
+### Le script « Panique »
+
+Il allume les sirènes et envoie une alerte critique, depuis le bouton SOS d'un clavier ou un bouton du tableau. Copiez [`config/scripts.yaml`](../config/scripts.yaml), ou créez-le dans *Paramètres > Automatisations et scènes > Scripts* :
+
+<img src="../captures/config/ha-script-panique.jpg" alt="Script Panique" width="600">
+
+Il ne se coupe pas tout seul : désarmer n'éteint les sirènes que si l'alarme était déclenchée. Gardez à portée de main un bouton `siren.turn_off`.
+
+### Les réglages de Home Assistant à faire
+
+| Où | Quoi | Pourquoi |
+|---|---|---|
+| `configuration.yaml` | `homeassistant: packages: !include_dir_named packages` | Pour le package (section 4) |
+| `secrets.yaml` | `alarmo_code: "…"` | Désarmement automatique du matin |
+| *Paramètres > Appareils et services* | Ajouter **Alarmo** et une voix (**Google Translate**, Piper…) | Donne `tts.*` |
+| Appli mobile sur le téléphone | Connexion à votre Home Assistant, notifications autorisées (alertes critiques sur iPhone) | Donne `notify.mobile_app_*` ; le nom dépend du téléphone |
+| *Paramètres > Pièces* | Une pièce par capteur | Tableaux et listes lisibles |
+| `recorder:` (facultatif) | `purge_keep_days` | Garder l'historique des alertes plus de 10 jours |
+
+Après toute modification d'un fichier YAML : *Outils de développement > YAML > Vérifier la configuration*, puis redémarrez.
 
 ## 6. Les caméras
 

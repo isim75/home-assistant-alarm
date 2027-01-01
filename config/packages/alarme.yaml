@@ -64,10 +64,12 @@ automation alarme:
 #
 # FR : chaque bloc peut être collé dans l'éditeur YAML d'une nouvelle automatisation
 #      (Paramètres > Automatisations > Créer > ⋮ > Modifier en YAML), SANS le tiret de tête.
-#      Ou bien collez tout le fichier dans automations.yaml.
+#      Ou bien collez tout le fichier dans automations.yaml. ATTENTION : remplacez d'abord la ligne
+#      « !secret » (automatisation 6), sinon l'éditeur affiche une erreur 500. Voir le guide.
 # EN : paste each block in the YAML editor of a new automation
 #      (Settings > Automations > Create > ⋮ > Edit in YAML), WITHOUT the leading dash.
-#      Or paste the whole file into automations.yaml.
+#      Or paste the whole file into automations.yaml. WARNING: first replace the "!secret" line
+#      (automation 6), otherwise the editor shows error 500. See the guide.
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Volets fermés en Absent et en Nuit / close shutters in Away and Night

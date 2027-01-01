@@ -162,7 +162,8 @@ The bridge logs in with a **secondary Eufy account** invited by the main one. It
 | `dist/` | `alarm-home-assistant.js`: every card in one file, installable from the Marketplace (`hacs.json`) |
 | `www/` | Card sources: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard), `volets-moderne.js` (shutters dashboard) |
 | `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `centre-de-controle.yaml` (control centre), `volets.yaml` (shutters) |
-| `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (badge keypad, lock, gate, garage) |
+| `captures/config/` | Screenshots of the Alarmo and Home Assistant settings (used in the guide) |
+| `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `scripts.yaml` (panic script), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (badge keypad, lock, gate, garage) |
 | `themes/` | `alarme.yaml`: the same colours everywhere |
 | `tools/plan/` | Control centre tools: `placer-pastilles.html` (place sensors and cameras on your plan, generates the YAML), `dessiner-plan.py` (example vector plan) |
 | `plans/` | `plan-exemple.svg`, a simple fictional plan |

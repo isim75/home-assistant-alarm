@@ -160,7 +160,8 @@ Le pont se connecte avec un **compte Eufy secondaire**, invité par le compte pr
 | `dist/` | `alarm-home-assistant.js` : toutes les cartes en un seul fichier, installable par le Marketplace (`hacs.json`) |
 | `www/` | Sources des cartes : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `volets-moderne.js` (tableau des volets), `carte-si-url.js`, `journal-fiable.js` |
 | `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `centre-de-controle.yaml`, `volets.yaml` |
-| `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (clavier à badges, serrure, portail, garage) |
+| `captures/config/` | Captures des réglages d'Alarmo et de Home Assistant (reprises dans le guide) |
+| `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `scripts.yaml` (script Panique), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (clavier à badges, serrure, portail, garage) |
 | `themes/` | `alarme.yaml` : mêmes couleurs partout |
 | `tools/plan/` | Outils du Centre de contrôle : `placer-pastilles.html` (placer capteurs et caméras sur votre plan, génère le YAML), `dessiner-plan.py` (plan vectoriel d'exemple) |
 | `plans/` | `plan-exemple.svg`, un plan fictif simple |
