@@ -1,4 +1,4 @@
-# Construire son alarme maison avec Home Assistant
+# Construire son alarme avec Home Assistant
 
 🇫🇷 Français · [🇬🇧 English](README.en.md)
 
