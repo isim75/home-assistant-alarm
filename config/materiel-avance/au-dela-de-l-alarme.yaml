@@ -1,0 +1,97 @@
+# Bien plus qu'une alarme : nuit douce avec les lumières, serrure qui arme et désarme
+# More than an alarm: gentle night mode with lights, smart lock that arms and disarms
+#
+# FR : package FACULTATIF (à copier dans /config/packages/), en plus de packages/alarme.yaml.
+#      Maison fictive : remplacez light.*, lock.serrure_entree et le nom d'utilisateur de la serrure.
+# EN : OPTIONAL package (copy into /config/packages/), on top of packages/alarme.yaml.
+#      Fictional house: replace light.*, lock.serrure_entree and the lock user name.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Nuit douce : en mode Nuit, pas de sirène ni d'annonce, les lumières des adultes clignotent.
+# Les notifications sur le téléphone continuent. Désactivez l'interrupteur pour retrouver la sirène.
+# Gentle night: in Night mode, no siren and no announcement, the adults' lights blink.
+# Phone notifications still go out. Turn the switch off to get the siren back.
+input_boolean:
+  alarme_nuit_sans_sirene:
+    name: Alarme – nuit sans sirène
+    icon: mdi:volume-off
+
+script:
+  alarme_nuit_clignotement:
+    alias: Alarme – clignotement de nuit
+    icon: mdi:lightbulb-alert
+    mode: single
+    sequence:
+      - action: scene.create            # mémorise l'état des lumières / remembers the lights
+        data:
+          scene_id: avant_clignotement_nuit
+          snapshot_entities: [light.chambre_parents, light.bureau]
+      - repeat:
+          while:
+            - condition: template
+              value_template: "{{ repeat.index <= 60 }}"        # 1 minute au plus / at most
+            - condition: state
+              entity_id: alarm_control_panel.alarmo
+              state: triggered
+          sequence:
+            - action: light.turn_on
+              target: { entity_id: [light.chambre_parents, light.bureau] }
+              data: { brightness_pct: 100 }
+            - delay: { milliseconds: 500 }
+            - action: light.turn_on
+              target: { entity_id: [light.chambre_parents, light.bureau] }
+              data: { brightness_pct: 10 }
+            - delay: { milliseconds: 500 }
+      - action: scene.turn_on           # remet les lumières comme avant / restores the lights
+        target: { entity_id: scene.avant_clignotement_nuit }
+
+automation au_dela_de_l_alarme:
+  - id: alarme_nuit_douce
+    alias: Alarme – nuit douce (les lumières clignotent)
+    triggers:
+      - { trigger: state, entity_id: alarm_control_panel.alarmo, to: triggered }
+    conditions:
+      - { condition: state, entity_id: input_boolean.alarme_nuit_sans_sirene, state: "on" }
+      - condition: template
+        value_template: "{{ is_state_attr('alarm_control_panel.alarmo','arm_mode','armed_night') }}"
+    actions:
+      - action: script.turn_on
+        target: { entity_id: script.alarme_nuit_clignotement }
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # La serrure arme l'alarme : porte verrouillée ET plus personne à la maison (zone.home = 0,
+  # donc avec l'appli Home Assistant et une « Personne » par habitant).
+  # The lock arms the alarm: door locked AND nobody home (zone.home = 0).
+  - id: serrure_arme_l_alarme
+    alias: Alarme – armer quand on verrouille en partant
+    triggers:
+      - { trigger: state, entity_id: lock.serrure_entree, to: locked }
+      - { trigger: numeric_state, entity_id: zone.home, below: 1 }
+    conditions:
+      - { condition: state, entity_id: lock.serrure_entree, state: locked }
+      - { condition: numeric_state, entity_id: zone.home, below: 1 }
+      - { condition: state, entity_id: alarm_control_panel.alarmo, state: disarmed }
+    actions:
+      - action: alarm_control_panel.alarm_arm_away
+        target: { entity_id: alarm_control_panel.alarmo }
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # La serrure désarme : SEULEMENT si elle dit qui a déverrouillé (attribut changed_by) et que
+  # cette personne est dans la liste. Une clé, un déverrouillage anonyme ou une serrure qui ne
+  # donne pas ce nom ne désarment rien : l'alarme suit son délai d'entrée.
+  # The lock disarms ONLY if it says who unlocked (changed_by) and that person is listed.
+  - id: serrure_desarme_l_alarme
+    alias: Alarme – désarmer au déverrouillage par une personne connue
+    triggers:
+      - { trigger: state, entity_id: lock.serrure_entree, to: unlocked }
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.get('changed_by') in ['Parent'] }}"
+      - condition: not
+        conditions:
+          - { condition: state, entity_id: alarm_control_panel.alarmo, state: disarmed }
+    actions:
+      - action: alarm_control_panel.alarm_disarm
+        target: { entity_id: alarm_control_panel.alarmo }
+        data:
+          code: !secret alarmo_code

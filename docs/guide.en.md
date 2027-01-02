@@ -358,6 +358,30 @@ First test the voice on its own in *Developer tools > Actions* (YAML mode):
 
 <img src="../captures/config/ha-tester-voix.en.jpg" alt="Testing tts.speak" width="600">
 
+### More than an alarm
+
+The optional package [`config/materiel-avance/au-dela-de-l-alarme.yaml`](../config/materiel-avance/au-dela-de-l-alarme.yaml) goes into `/config/packages/`, next to `alarme.yaml`. Keep only the parts you need. It was tested on a demo house with a simulated light and lock.
+
+**Gentle night: lights blink instead of the siren**
+
+1. Replace `light.chambre_parents` and `light.bureau` with your lights (the adults' ones).
+2. Turn on the "Alarme – nuit sans sirène" switch (`input_boolean.alarme_nuit_sans_sirene`).
+3. In Night mode, a trigger then blinks those lights for up to 1 minute, with no siren and no announcement, and restores them afterwards. Disarming stops everything. The phone notification is still sent.
+
+Automations 2 (sirens) and 5 (announcements) check this switch: use their current version. Without the switch, nothing changes for them.
+
+> A silent alarm relies on an adult waking up. Try it at night, and keep the siren if you sleep heavily. Smoke detectors are not affected: they still sound.
+
+**The lock arms and disarms the alarm**
+
+- **Arm**: the door is locked **and** `zone.home` is 0 (nobody left). This needs the Home Assistant app on the phones and one "Person" per resident; someone without a tracked phone does not count.
+- **Disarm**: only if the lock says **who** unlocked (`changed_by`) and that name is on the list. Not every lock does (with Zigbee2MQTT it is often a separate sensor, such as `…_action_user`): check in *Developer tools > States* before turning it on.
+- A key or the indoor knob disarms nothing: the entry delay still applies.
+
+> Disarming from the lock turns the lock into a key to the alarm. Keep Alarmo's code for everything else, protect the lock account with two-factor authentication, and never do the reverse (unlock the door because the alarm is disarmed).
+
+**Other ideas**: every light on for a daytime intrusion, heating lowered in Away, a few lamps coming on in the evening during holidays. The principle is always the same: a trigger on `alarm_control_panel.alarmo`, then the action you want.
+
 ### The "Panic" script
 
 It turns the sirens on and sends a critical alert, from a keypad's SOS button or a dashboard button. Copy [`config/scripts.yaml`](../config/scripts.yaml), or create it in *Settings > Automations & scenes > Scripts*:

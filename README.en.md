@@ -10,6 +10,24 @@ Most screenshots show the English interface; the large desktop screenshots and t
 
 ![Alarm dashboard on a computer](captures/alarme-ordinateur.jpg)
 
+## Much more than a classic alarm
+
+A shop-bought alarm detects and rings. With Home Assistant the alarm **also drives the rest of the house**, and the rest of the house can drive it.
+
+| What it does | How | In this repository |
+|---|---|---|
+| 🪟 **Shutters close** when you leave or at night | Alarmo goes to Away or Night | In use, [automation 1](config/automations.yaml) |
+| 🗣️ **The alarm talks**: delays, window left open, intrusion | Smart speaker | In use, [see below](#the-alarm-that-talks-announcements-on-a-speaker) |
+| 🌙 **Gentle night**: no siren startling the children awake, the adults' lights blink for 1 minute | Night mode + one switch | In use at the author's, [version to copy](config/materiel-avance/au-dela-de-l-alarme.yaml) |
+| 🌅 **Night mode ends by itself** in the morning | 7:00, a shutter opening, or someone getting up | In use, [automation 6](config/automations.yaml) |
+| 🔒 **The lock locks** when the alarm goes to Away | Smart lock | [Example to adapt](config/materiel-avance/serrure-portail-garage.yaml) |
+| 🔑 **Locking the door arms the alarm** (when nobody is left), **unlocking disarms it** (identified person only) | Smart lock | [Example to adapt](config/materiel-avance/au-dela-de-l-alarme.yaml) |
+| 🚗 **Gate and garage close** in Away | Relay or motor module | [Example to adapt](config/materiel-avance/serrure-portail-garage.yaml) |
+
+"In use": running in the house this repository is modelled on. "Example to adapt": to wire to your own hardware; it has not been proven in a real house.
+
+**And beyond**: turn every light on for a daytime intrusion, lower the heating when you leave, simulate presence with a few lamps on holiday. Anything Home Assistant controls can react to the alarm state. Details and precautions (the lock above all) in the [guide](docs/guide.en.md#more-than-an-alarm).
+
 ## What to buy
 
 ### The core of an alarm
@@ -73,6 +91,38 @@ Modes and delays, sensor list, one sensor's settings and codes. The [guide](docs
 <a href="captures/config/alarmo-capteur.en.jpg"><img src="captures/config/alarmo-capteur.en.jpg" alt="Sensor settings" width="400" valign="top"></a>
 <a href="captures/config/alarmo-capteurs.en.jpg"><img src="captures/config/alarmo-capteurs.en.jpg" alt="Sensor list" width="400" valign="top"></a>
 <a href="captures/config/alarmo-codes.en.jpg"><img src="captures/config/alarmo-codes.en.jpg" alt="Codes and users" width="400" valign="top"></a>
+
+## The alarm that talks: announcements on a speaker
+
+"You have 60 seconds to leave", "Alarm not armed. Open: kitchen window", "Disarm the alarm". Google Cast, AirPlay (HomePod), Sonos, Alexa, DLNA: almost any smart speaker works. Setup takes 4 steps.
+
+**1. Add a voice.** *Settings > Devices & services > Add integration > Google Translate text-to-speech*, your language. You get an entity such as `tts.google_translate_en_com`. (Piper works too, without Internet.)
+
+<a href="captures/config/tts-integration.en.jpg"><img src="captures/config/tts-integration.en.jpg" alt="Text-to-speech integration" width="600"></a>
+
+**2. Add the speaker.** Most are discovered automatically and show up as a `media_player`, here `media_player.barre_de_son`.
+
+**3. Install the automation** "Alarme – annonces vocales" ([automation 5](config/automations.yaml), already in the package) and put your speaker in it. The action that talks:
+
+```yaml
+- action: tts.speak
+  target: { entity_id: tts.google_translate_fr_fr }     # the voice (French in the example)
+  data:
+    media_player_entity_id: media_player.barre_de_son   # your speaker
+    message: "{{ texte }}"                              # the sentence for the alarm state
+```
+
+The sentences in the package are in French: change the voice and rewrite them in your language.
+
+<a href="captures/config/tts-action.en.jpg"><img src="captures/config/tts-action.en.jpg" alt="The Speak action in the announcements automation" width="800"></a>
+
+With an Echo (Alexa), replace this action with `notify.send_message` to `notify.<your_echo>_speak`.
+
+**4. Test** it in *Developer tools > Actions* before relying on it.
+
+<a href="captures/config/ha-tester-voix.en.jpg"><img src="captures/config/ha-tester-voix.en.jpg" alt="Testing the voice" width="500"></a>
+
+The sentence for each moment, the table by speaker type and volume settings are in the [guide](docs/guide.en.md#voice-announcements).
 
 ## The dashboards
 
@@ -172,7 +222,7 @@ The bridge logs in with a **secondary Eufy account** invited by the main one. It
 | `www/` | Card sources: `alarme-moderne.js` (status, modes, reminder, cameras; French and English), `carte-si-url.js` (show-if-URL + one-line row), `journal-fiable.js` (reliable logbook), `alertes-moderne.js` (alerts dashboard), `volets-moderne.js` (shutters dashboard) |
 | `dashboards/` | Example dashboards: `alarme.yaml` (alarm), `alertes.yaml` (alerts, and the older `alertes-v1.yaml`), `centre-de-controle.yaml` (control centre), `volets.yaml` (shutters) |
 | `captures/config/` | Screenshots of the Alarmo and Home Assistant settings (used in the guide) |
-| `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `scripts.yaml` (panic script), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (badge keypad, lock, gate, garage) |
+| `config/` | `packages/alarme.yaml` (all in one: helpers + automations), `automations.yaml` (10 automations), `scripts.yaml` (panic script), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (badge keypad, lock, gate, garage, gentle night and lock that arms) |
 | `themes/` | `alarme.yaml`: the same colours everywhere |
 | `tools/plan/` | Control centre tools: `placer-pastilles.html` (place sensors and cameras on your plan, generates the YAML), `dessiner-plan.py` (example vector plan) |
 | `plans/` | `plan-exemple.svg`, a simple fictional plan |

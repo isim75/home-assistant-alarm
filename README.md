@@ -8,6 +8,24 @@ Il s'adresse à ceux qui veulent protéger leur maison sans abonnement à une so
 
 ![Tableau Alarme sur ordinateur](captures/alarme-ordinateur.jpg)
 
+## Bien plus qu'une alarme classique
+
+Une alarme du commerce détecte et sonne. Avec Home Assistant, l'alarme **commande aussi le reste de la maison**, et le reste de la maison peut la commander.
+
+| Ce que ça fait | Comment | Dans ce dépôt |
+|---|---|---|
+| 🪟 **Les volets se ferment** quand on part ou la nuit | Alarmo passe en Absent ou Nuit | En place, [automatisation 1](config/automations.yaml) |
+| 🗣️ **L'alarme parle** : délais, fenêtre restée ouverte, intrusion | Enceinte connectée | En place, [voir plus bas](#lalarme-qui-parle--les-annonces-sur-une-enceinte) |
+| 🌙 **Nuit douce** : pas de sirène qui réveille les enfants en sursaut, les lumières des adultes clignotent 1 minute | Mode Nuit + un interrupteur | En place chez l'auteur, [version à copier](config/materiel-avance/au-dela-de-l-alarme.yaml) |
+| 🌅 **Le mode Nuit s'arrête tout seul** le matin | 7 h, un volet ouvert, ou quelqu'un qui se lève | En place, [automatisation 6](config/automations.yaml) |
+| 🔒 **La serrure se verrouille** quand l'alarme passe en Absent | Serrure connectée | [Exemple à adapter](config/materiel-avance/serrure-portail-garage.yaml) |
+| 🔑 **Verrouiller la porte arme l'alarme** (s'il n'y a plus personne), **la déverrouiller la désarme** (personne identifiée seulement) | Serrure connectée | [Exemple à adapter](config/materiel-avance/au-dela-de-l-alarme.yaml) |
+| 🚗 **Portail et garage se ferment** en Absent | Relais ou module motorisé | [Exemple à adapter](config/materiel-avance/serrure-portail-garage.yaml) |
+
+« En place » : utilisé dans la maison qui a servi de modèle. « Exemple à adapter » : à brancher sur votre matériel ; il n'a pas été éprouvé dans une vraie maison.
+
+**Et au-delà** : allumer toutes les lumières en cas d'intrusion la journée, couper le chauffage quand on part, simuler une présence avec quelques lampes en vacances. Tout ce que Home Assistant pilote peut réagir à l'état de l'alarme. Détails et précautions (serrure surtout) dans le [guide](docs/guide.fr.md#bien-plus-quune-alarme).
+
 ## Ce qu'il faut acheter
 
 ### L'essentiel d'une alarme
@@ -71,6 +89,36 @@ Modes et délais, liste des capteurs, réglages d'un capteur et codes. Le [guide
 <a href="captures/config/alarmo-capteur.jpg"><img src="captures/config/alarmo-capteur.jpg" alt="Réglages d'un capteur" width="400" valign="top"></a>
 <a href="captures/config/alarmo-capteurs.jpg"><img src="captures/config/alarmo-capteurs.jpg" alt="Liste des capteurs" width="400" valign="top"></a>
 <a href="captures/config/alarmo-codes.jpg"><img src="captures/config/alarmo-codes.jpg" alt="Codes et utilisateurs" width="400" valign="top"></a>
+
+## L'alarme qui parle : les annonces sur une enceinte
+
+« Vous avez 60 secondes pour sortir », « Alarme non activée. Ouvert : fenêtre de la cuisine », « Désarmez l'alarme ». Google Cast, AirPlay (HomePod), Sonos, Alexa, DLNA : presque toute enceinte connectée convient. La configuration tient en 4 étapes.
+
+**1. Ajouter une voix.** *Paramètres > Appareils et services > Ajouter une intégration > Google Translate text-to-speech*, langue française. On obtient `tts.google_translate_fr_fr`. (Piper fonctionne aussi, sans Internet.)
+
+<a href="captures/config/tts-integration.jpg"><img src="captures/config/tts-integration.jpg" alt="Intégration de synthèse vocale" width="600"></a>
+
+**2. Ajouter l'enceinte.** La plupart sont découvertes toutes seules et apparaissent comme un `media_player`, ici `media_player.barre_de_son`.
+
+**3. Installer l'automatisation** « Alarme – annonces vocales » ([automatisation 5](config/automations.yaml), déjà dans le package) et y mettre votre enceinte. L'action qui parle :
+
+```yaml
+- action: tts.speak
+  target: { entity_id: tts.google_translate_fr_fr }     # la voix
+  data:
+    media_player_entity_id: media_player.barre_de_son   # votre enceinte
+    message: "{{ texte }}"                              # la phrase selon l'état de l'alarme
+```
+
+<a href="captures/config/tts-action.jpg"><img src="captures/config/tts-action.jpg" alt="L'action Parler dans l'automatisation des annonces" width="800"></a>
+
+Avec une Echo (Alexa), on remplace cette action par `notify.send_message` vers `notify.<votre_echo>_speak`.
+
+**4. Tester** dans *Outils de développement > Actions* avant de compter dessus.
+
+<a href="captures/config/ha-tester-voix.jpg"><img src="captures/config/ha-tester-voix.jpg" alt="Tester la voix" width="500"></a>
+
+Les phrases de chaque moment, le tableau par type d'enceinte et le réglage du volume sont dans le [guide](docs/guide.fr.md#les-annonces-vocales).
 
 ## Les tableaux de bord
 
@@ -170,7 +218,7 @@ Le pont se connecte avec un **compte Eufy secondaire**, invité par le compte pr
 | `www/` | Sources des cartes : `alarme-moderne.js` (état, modes, rappel, caméras ; français et anglais), `alertes-moderne.js` (tableau des alertes), `volets-moderne.js` (tableau des volets), `carte-si-url.js`, `journal-fiable.js` |
 | `dashboards/` | Tableaux d'exemple : `alarme.yaml`, `alertes.yaml` (et l'ancienne `alertes-v1.yaml`), `centre-de-controle.yaml`, `volets.yaml` |
 | `captures/config/` | Captures des réglages d'Alarmo et de Home Assistant (reprises dans le guide) |
-| `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `scripts.yaml` (script Panique), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (clavier à badges, serrure, portail, garage) |
+| `config/` | `packages/alarme.yaml` (tout en un : entrées + automatisations), `automations.yaml` (10 automatisations), `scripts.yaml` (script Panique), `helpers.yaml`, `secrets.example.yaml`, `materiel-avance/` (clavier à badges, serrure, portail, garage, nuit douce et serrure qui arme) |
 | `themes/` | `alarme.yaml` : mêmes couleurs partout |
 | `tools/plan/` | Outils du Centre de contrôle : `placer-pastilles.html` (placer capteurs et caméras sur votre plan, génère le YAML), `dessiner-plan.py` (plan vectoriel d'exemple) |
 | `plans/` | `plan-exemple.svg`, un plan fictif simple |

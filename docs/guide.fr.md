@@ -340,6 +340,30 @@ Testez d'abord la voix seule dans *Outils de développement > Actions* (mode YAM
 
 <img src="../captures/config/ha-tester-voix.jpg" alt="Tester tts.speak" width="600">
 
+### Bien plus qu'une alarme
+
+Le package facultatif [`config/materiel-avance/au-dela-de-l-alarme.yaml`](../config/materiel-avance/au-dela-de-l-alarme.yaml) se copie dans `/config/packages/`, à côté de `alarme.yaml`. Gardez seulement les parties qui vous servent. Il a été testé sur une maison de démonstration avec des lumières et une serrure simulées.
+
+**Nuit douce : les lumières clignotent au lieu de la sirène**
+
+1. Remplacez `light.chambre_parents` et `light.bureau` par vos lumières (celles des adultes).
+2. Activez l'interrupteur « Alarme – nuit sans sirène » (`input_boolean.alarme_nuit_sans_sirene`).
+3. En mode Nuit, un déclenchement fait alors clignoter ces lumières 1 minute au plus, sans sirène ni annonce, puis les remet comme avant. Désarmer arrête tout. La notification sur le téléphone part toujours.
+
+Les automatisations 2 (sirènes) et 5 (annonces) vérifient cet interrupteur : prenez leur version à jour. Sans l'interrupteur, rien ne change pour elles.
+
+> Une alarme silencieuse repose sur un adulte qui se réveille. Faites un essai de nuit, et gardez la sirène si vous avez le sommeil lourd. Les détecteurs de fumée ne sont pas concernés : ils continuent de sonner.
+
+**La serrure arme et désarme l'alarme**
+
+- **Armer** : la porte est verrouillée **et** `zone.home` vaut 0 (plus personne). Il faut l'appli Home Assistant sur les téléphones et une « Personne » par habitant ; quelqu'un sans téléphone suivi ne compte pas.
+- **Désarmer** : seulement si la serrure indique **qui** a déverrouillé (`changed_by`) et que ce nom est dans la liste. Toutes les serrures ne le donnent pas (avec Zigbee2MQTT, c'est souvent un autre capteur, par exemple `…_action_user`) : vérifiez dans *Outils de développement > États* avant de l'activer.
+- Une clé ou un bouton intérieur ne désarme rien : le délai d'entrée reste la règle.
+
+> Désarmer par la serrure fait de la serrure une clé de l'alarme. Gardez le code d'Alarmo pour le reste, protégez le compte de la serrure avec une double authentification, et ne faites jamais l'inverse (déverrouiller la porte parce que l'alarme est désarmée).
+
+**D'autres idées** : toutes les lumières allumées lors d'une intrusion en journée, chauffage réduit en Absent, quelques lampes qui s'allument le soir pendant les vacances. Le principe est toujours le même : un déclencheur sur `alarm_control_panel.alarmo`, puis l'action voulue.
+
 ### Le script « Panique »
 
 Il allume les sirènes et envoie une alerte critique, depuis le bouton SOS d'un clavier ou un bouton du tableau. Copiez [`config/scripts.yaml`](../config/scripts.yaml), ou créez-le dans *Paramètres > Automatisations et scènes > Scripts* :

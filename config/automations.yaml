@@ -31,6 +31,13 @@
   triggers:
     - { trigger: state, entity_id: alarm_control_panel.alarmo, to: triggered, id: "on" }
     - { trigger: state, entity_id: alarm_control_panel.alarmo, from: triggered, id: "off" }
+  conditions:
+    # Option « nuit sans sirène » (materiel-avance/au-dela-de-l-alarme.yaml) ; sans cette entrée, rien ne change
+    # "Quiet night" option (materiel-avance/au-dela-de-l-alarme.yaml); without that helper, nothing changes
+    - condition: template
+      value_template: >-
+        {{ not (trigger.id == 'on' and is_state_attr('alarm_control_panel.alarmo','arm_mode','armed_night')
+                and is_state('input_boolean.alarme_nuit_sans_sirene','on')) }}
   actions:
     - action: "siren.turn_{{ trigger.id }}"
       target: { entity_id: [siren.sirene_salon, siren.sirene_couloir] }
@@ -156,6 +163,12 @@
     - { trigger: state, entity_id: alarm_control_panel.alarmo, to: triggered, id: declenchee }
     - { trigger: state, entity_id: alarm_control_panel.alarmo, to: disarmed, id: desarmee }
     - { trigger: event, event_type: alarme_armement_refuse, id: refus }
+  conditions:
+    # Option « nuit sans sirène » : pas d'annonce d'intrusion la nuit / no intrusion announcement at night
+    - condition: template
+      value_template: >-
+        {{ not (trigger.id in ['entree','declenchee'] and is_state_attr('alarm_control_panel.alarmo','arm_mode','armed_night')
+                and is_state('input_boolean.alarme_nuit_sans_sirene','on')) }}
   variables:
     texte: >-
       {% set ouverts = (state_attr('alarm_control_panel.alarmo','open_sensors') or {}).keys() | map('state_attr','friendly_name') | join(', ') %}
