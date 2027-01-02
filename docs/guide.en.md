@@ -31,6 +31,21 @@ Card option names are French (`entite`, `exclure`…), but English aliases are a
 - **The Zigbee software**: ZHA (built into Home Assistant, the simplest) or Zigbee2MQTT (more settings, used in this example). Both work with Alarmo.
 - **The Zigbee mesh**: every mains-powered device (shutter module, plug, mains siren) relays the signal. If a sensor is far away (garage, garden shed), add a Zigbee plug halfway.
 
+### Where to buy, cheaply
+
+A home-built Zigbee alarm is inexpensive, and the hardware is good quality for its price, provided you choose carefully.
+
+- **AliExpress is a goldmine**: every type of equipment is there (contact and presence sensors, sirens, badge keypads, shutter modules, plugs) at very low prices. As a guide, a Zigbee contact sensor costs around [7 to 11 US dollars](https://smarthomescene.com/reviews/aliexpress-zigbee-door-sensors-tested/) there (2026 figures, varying by country and promotions).
+- **Amazon** sells this kind of product too, often a bit more expensive, with faster delivery and easier returns.
+
+Before ordering:
+
+- Look up the exact model in the [Zigbee2MQTT supported devices list](https://www.zigbee2mqtt.io/supported-devices/) (or check ZHA support). Two identical-looking products can have different electronics.
+- Make sure you pick the **Zigbee** version, not Wi-Fi or 433 MHz.
+- Start with one or two units, then order the rest once they work well at home.
+- Orders from outside the European Union carry [customs fees](https://www.douane.gouv.fr/petits-colis-ce-qui-change-pour-vos-achats-en-ligne) since 2026 (3 €, then 2 € more per item category): check the total at checkout.
+- For **smoke detectors**, only buy certified models (CE, EN 14604).
+
 ### The sensors
 
 | Sensor | Where | Tips |

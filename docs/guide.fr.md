@@ -13,6 +13,21 @@ Ce guide reprend, dans l'ordre, la mise en place d'une alarme complète sur Home
 - **Le logiciel Zigbee** : ZHA (intégré à Home Assistant, le plus simple) ou Zigbee2MQTT (plus de réglages, utilisé dans cet exemple). Les deux fonctionnent avec Alarmo.
 - **Le réseau Zigbee maillé** : chaque appareil branché sur le secteur (module de volet, prise, sirène sur secteur) relaie le signal. Si un capteur est loin (garage, abri de jardin), ajoutez une prise Zigbee à mi-chemin.
 
+### Où acheter, à petit prix
+
+Une alarme Zigbee faite soi-même revient peu cher, et le matériel est de bonne qualité pour son prix, à condition de bien choisir.
+
+- **AliExpress est une mine d'or** : on y trouve tous les types d'équipements (détecteurs d'ouverture et de présence, sirènes, claviers à badges, modules de volets, prises) à très bas prix. À titre indicatif, un détecteur d'ouverture Zigbee y coûte de l'ordre de [7 à 11 dollars](https://smarthomescene.com/reviews/aliexpress-zigbee-door-sensors-tested/) (relevé de 2026, variable selon le pays et les promotions).
+- **Amazon** propose aussi ce genre de produits, souvent un peu plus cher, avec une livraison plus rapide et des retours plus simples.
+
+Avant de commander :
+
+- Cherchez la référence exacte dans la [liste des appareils compatibles Zigbee2MQTT](https://www.zigbee2mqtt.io/supported-devices/) (ou vérifiez sa compatibilité ZHA). Deux produits d'apparence identique peuvent avoir une électronique différente.
+- Choisissez bien la version **Zigbee**, pas Wi-Fi ni 433 MHz.
+- Commencez par un ou deux exemplaires, puis commandez le reste s'ils fonctionnent bien chez vous.
+- En commandant hors de l'Union européenne, des [frais douaniers s'ajoutent](https://www.douane.gouv.fr/petits-colis-ce-qui-change-pour-vos-achats-en-ligne) depuis 2026 (3 € puis 2 € de plus par catégorie d'article) : regardez le total au paiement.
+- Pour les **détecteurs de fumée**, ne prenez que des modèles certifiés CE EN 14604.
+
 ### Les capteurs
 
 | Capteur | Où | Conseils |
