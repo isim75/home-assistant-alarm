@@ -4,7 +4,7 @@
 
 Home Assistant is usually talked about for smart lights or heating. This repository is about something else: **building a real home alarm**, step by step, with [Alarmo](https://github.com/nielsfaber/alarmo), affordable sensors and a **clean dashboard that is easy to use at any age**.
 
-It is for people who want to protect their home without a monitoring subscription, and who want an alarm the whole family can use: you see at a glance whether the alarm is on and whether anything is open, you change mode with one button, and each mode says in a few words what it does.
+It is for people who want to go further than a classic alarm, with **a made-to-measure alarm** that truly fits their needs. Still with no monitoring subscription, and easy for the whole family: you see at a glance whether the alarm is on and whether anything is open, you change mode with one button, and each mode says in a few words what it does.
 
 Most screenshots show the English interface; the large desktop screenshots and the Night-mode screenshot are from the French interface. The custom cards switch to English automatically when your Home Assistant user language is English.
 

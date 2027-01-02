@@ -4,7 +4,7 @@
 
 On parle souvent de Home Assistant pour allumer des lumières ou piloter le chauffage. Ce dépôt sert à autre chose : **construire une vraie alarme maison**, pas à pas, avec [Alarmo](https://github.com/nielsfaber/alarmo), des capteurs bon marché et un **beau tableau de bord simple à utiliser, quel que soit l'âge**.
 
-Il s'adresse à ceux qui veulent protéger leur maison sans abonnement à une société de télésurveillance, et qui veulent une alarme que toute la famille sait utiliser : on voit d'un coup d'œil si l'alarme est activée et si quelque chose est ouvert, on change de mode avec un seul bouton, et chaque mode explique en quelques mots ce qu'il fait.
+Il s'adresse à ceux qui veulent aller plus loin qu'une alarme classique, avec **une alarme sur mesure**, vraiment adaptée à leurs besoins. Et toujours sans abonnement à une société de télésurveillance, simple à utiliser pour toute la famille : on voit d'un coup d'œil si l'alarme est activée et si quelque chose est ouvert, on change de mode avec un seul bouton, et chaque mode explique en quelques mots ce qu'il fait.
 
 ![Tableau Alarme sur ordinateur](captures/alarme-ordinateur.jpg)
 
