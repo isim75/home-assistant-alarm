@@ -364,7 +364,7 @@ The optional package [`config/materiel-avance/au-dela-de-l-alarme.yaml`](../conf
 
 **Gentle night: lights blink instead of the siren**
 
-1. Replace `light.chambre_parents` and `light.bureau` with your lights (the adults' ones).
+1. Replace `light.chambre_parents` with the light in the **parents' bedroom, meaning the room where they sleep**: that is what wakes them. `light.bureau` (office) is a second adults' room, to replace or remove. Do not add any child's bedroom.
 2. Turn on the "Alarme – nuit sans sirène" switch (`input_boolean.alarme_nuit_sans_sirene`).
 3. In Night mode, a trigger then blinks those lights for up to 1 minute, with no siren and no announcement, and restores them afterwards. Disarming stops everything. The phone notification is still sent.
 

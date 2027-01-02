@@ -346,7 +346,7 @@ Le package facultatif [`config/materiel-avance/au-dela-de-l-alarme.yaml`](../con
 
 **Nuit douce : les lumières clignotent au lieu de la sirène**
 
-1. Remplacez `light.chambre_parents` et `light.bureau` par vos lumières (celles des adultes).
+1. Remplacez `light.chambre_parents` par la lumière de la **chambre des parents, c'est-à-dire la pièce où ils dorment** : c'est elle qui les réveille. `light.bureau` est une seconde pièce d'adultes, à remplacer ou à retirer. N'y mettez aucune chambre d'enfant.
 2. Activez l'interrupteur « Alarme – nuit sans sirène » (`input_boolean.alarme_nuit_sans_sirene`).
 3. En mode Nuit, un déclenchement fait alors clignoter ces lumières 1 minute au plus, sans sirène ni annonce, puis les remet comme avant. Désarmer arrête tout. La notification sur le téléphone part toujours.
 

@@ -18,7 +18,7 @@ A shop-bought alarm detects and rings. With Home Assistant the alarm **also driv
 |---|---|---|
 | 🪟 **Shutters close** when you leave or at night | Alarmo goes to Away or Night | In use, [automation 1](config/automations.yaml) |
 | 🗣️ **The alarm talks**: delays, window left open, intrusion | Smart speaker | In use, [see below](#the-alarm-that-talks-announcements-on-a-speaker) |
-| 🌙 **Gentle night**: no siren startling the children awake, the adults' lights blink for 1 minute | Night mode + one switch | In use at the author's, [version to copy](config/materiel-avance/au-dela-de-l-alarme.yaml) |
+| 🌙 **Gentle night**: no siren startling the children awake, the light in the **parents' bedroom, where they sleep**, blinks for 1 minute (here along with the office light); the children's rooms stay dark | Night mode + one switch | In use at the author's, [version to copy](config/materiel-avance/au-dela-de-l-alarme.yaml) |
 | 🌅 **Night mode ends by itself** in the morning | 7:00, a shutter opening, or someone getting up | In use, [automation 6](config/automations.yaml) |
 | 🔒 **The lock locks** when the alarm goes to Away | Smart lock | [Example to adapt](config/materiel-avance/serrure-portail-garage.yaml) |
 | 🔑 **Locking the door arms the alarm** (when nobody is left), **unlocking disarms it** (identified person only) | Smart lock | [Example to adapt](config/materiel-avance/au-dela-de-l-alarme.yaml) |

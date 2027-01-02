@@ -16,7 +16,7 @@ Une alarme du commerce détecte et sonne. Avec Home Assistant, l'alarme **comman
 |---|---|---|
 | 🪟 **Les volets se ferment** quand on part ou la nuit | Alarmo passe en Absent ou Nuit | En place, [automatisation 1](config/automations.yaml) |
 | 🗣️ **L'alarme parle** : délais, fenêtre restée ouverte, intrusion | Enceinte connectée | En place, [voir plus bas](#lalarme-qui-parle--les-annonces-sur-une-enceinte) |
-| 🌙 **Nuit douce** : pas de sirène qui réveille les enfants en sursaut, les lumières des adultes clignotent 1 minute | Mode Nuit + un interrupteur | En place chez l'auteur, [version à copier](config/materiel-avance/au-dela-de-l-alarme.yaml) |
+| 🌙 **Nuit douce** : pas de sirène qui réveille les enfants en sursaut, la lumière de la **chambre des parents, là où ils dorment**, clignote 1 minute (ici avec celle du bureau) ; les chambres des enfants restent éteintes | Mode Nuit + un interrupteur | En place chez l'auteur, [version à copier](config/materiel-avance/au-dela-de-l-alarme.yaml) |
 | 🌅 **Le mode Nuit s'arrête tout seul** le matin | 7 h, un volet ouvert, ou quelqu'un qui se lève | En place, [automatisation 6](config/automations.yaml) |
 | 🔒 **La serrure se verrouille** quand l'alarme passe en Absent | Serrure connectée | [Exemple à adapter](config/materiel-avance/serrure-portail-garage.yaml) |
 | 🔑 **Verrouiller la porte arme l'alarme** (s'il n'y a plus personne), **la déverrouiller la désarme** (personne identifiée seulement) | Serrure connectée | [Exemple à adapter](config/materiel-avance/au-dela-de-l-alarme.yaml) |

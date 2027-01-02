@@ -7,9 +7,11 @@
 #      Fictional house: replace light.*, lock.serrure_entree and the lock user name.
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Nuit douce : en mode Nuit, pas de sirène ni d'annonce, les lumières des adultes clignotent.
+# Nuit douce : en mode Nuit, pas de sirène ni d'annonce, la lumière de la chambre des parents
+# (là où ils dorment) clignote, ici avec celle du bureau. Aucune chambre d'enfant dans la liste.
 # Les notifications sur le téléphone continuent. Désactivez l'interrupteur pour retrouver la sirène.
-# Gentle night: in Night mode, no siren and no announcement, the adults' lights blink.
+# Gentle night: in Night mode, no siren and no announcement, the light in the parents' bedroom
+# (where they sleep) blinks, here with the office light. No child's bedroom in the list.
 # Phone notifications still go out. Turn the switch off to get the siren back.
 input_boolean:
   alarme_nuit_sans_sirene:
